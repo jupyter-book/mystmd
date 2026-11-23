@@ -648,29 +648,32 @@ describe('getFrontmatter', () => {
     expect(tree).toEqual({ type: 'root', children: [html, html2, text] });
     expect(frontmatter).toEqual({ a: 'b', title: 'Heading Title', content_includes_title: false });
   });
-  it.each(['<!-->', '<!--->', '<!-- one --> <!-- two -->'])(
-    'title removed if html before it is only the comment %j',
-    (value) => {
-      const heading = {
-        type: 'heading',
-        depth: 1,
-        children: [{ type: 'text', value: 'Heading Title' }],
-      };
-      const yaml = { type: 'code', lang: 'yaml', value: 'a: b' };
-      const html = { type: 'html', value };
-      const { tree, frontmatter } = getFrontmatter(
-        new VFile(),
-        copy({ type: 'root', children: [yaml, html, heading] }),
-        {},
-      );
-      expect(tree).toEqual({ type: 'root', children: [html] });
-      expect(frontmatter).toEqual({
-        a: 'b',
-        title: 'Heading Title',
-        content_includes_title: false,
-      });
-    },
-  );
+  it.each([
+    '<!-->',
+    '<!--->',
+    '<!-- one --> <!-- two -->',
+    '<!-- one -->\r\n<!-- two -->',
+    '<!-- open',
+  ])('title removed if html before it is only the comment %j', (value) => {
+    const heading = {
+      type: 'heading',
+      depth: 1,
+      children: [{ type: 'text', value: 'Heading Title' }],
+    };
+    const yaml = { type: 'code', lang: 'yaml', value: 'a: b' };
+    const html = { type: 'html', value };
+    const { tree, frontmatter } = getFrontmatter(
+      new VFile(),
+      copy({ type: 'root', children: [yaml, html, heading] }),
+      {},
+    );
+    expect(tree).toEqual({ type: 'root', children: [html] });
+    expect(frontmatter).toEqual({
+      a: 'b',
+      title: 'Heading Title',
+      content_includes_title: false,
+    });
+  });
   it('title removed if an html comment is first, with no yaml', () => {
     const heading = {
       type: 'heading',
@@ -694,6 +697,15 @@ describe('getFrontmatter', () => {
     '<!-- a note -->&nbsp;',
     '<?php echo "Shown" ?>',
     '<![CDATA[Shown]]>',
+    '<!-- a note --><?php echo "Shown" ?>',
+    '<!-- a note --><![CDATA[Shown]]>',
+    '<!-- a note --><!doctype html>',
+    '<!-- a note --><body class="x">',
+    '<!-- a note --></div>',
+    '<!-- a note --> </div> <!-- another -->',
+    '<!-- a note --> <!doctype html> ',
+    '<!-- a note -->&#32;',
+    '<!-- a note --> \0 ',
     '',
   ])('title not removed if html before it is %j', (value) => {
     const heading = {

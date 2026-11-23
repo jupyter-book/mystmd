@@ -34,10 +34,20 @@ type Options = {
 /** Whether a raw HTML value holds only HTML comments, so it shows nothing on the page */
 function isOnlyHtmlComments(value: string): boolean {
   if (!value.trimStart().startsWith('<!--')) return false;
-  return fromHtml(value, { fragment: true }).children.every(
-    (child) =>
-      child.type === 'comment' || (child.type === 'text' && /^[ \t\n\f\r]*$/.test(child.value)),
-  );
+  // Follow the source as well: the parser turns `<?php ?>` into a comment and drops stray tags
+  let end = 0;
+  for (const child of fromHtml(value, { fragment: true }).children) {
+    const start = child.position?.start.offset;
+    const childEnd = child.position?.end.offset;
+    if (start !== end || childEnd === undefined) return false;
+    const isWhitespace =
+      child.type === 'text' && /^[ \t\n\f\r]*$/.test(value.slice(start, childEnd));
+    const opensComment = child.type === 'comment' && value.startsWith('<!--', start);
+    if (!isWhitespace && !opensComment) return false;
+    end = childEnd;
+  }
+  // An unclosed comment runs to the end of the value, and the parser ends it one past that
+  return end >= value.length;
 }
 
 function isComment(node?: GenericNode): boolean {
