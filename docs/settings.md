@@ -63,13 +63,17 @@ output_matplotlib_strings
 ## Markdown Parsing Settings
 
 Adding an object of `parser` to the settings will allow you to control various parser behaviors.
+For example:
 
 ```{code-block} yaml
 :filename: myst.yml
 project:
   settings:
     parser:
+      # Turn off dollar math syntax
       dollarmath: false
+      # Turn on strikethrough syntax
+      strikethrough: true
 ```
 
 :::{warning}
@@ -84,6 +88,15 @@ dollarmath
     - `false`: Disable inline dollar math parsing
 
     When disabled, dollar signs (`$`) will be treated as regular text characters and not parsed as math delimiters. This can be useful if you have frequent uses of dollar signs, such as currency, in your content that are not meant to be math.
+
+(setting:parser:strikethrough)=
+strikethrough
+: Enable or disable strikethrough parsing with double tildes (e.g., `~~text~~`).
+
+    - `false` (default): Treat tildes as regular text characters
+    - `true`: Parse text between double tildes as strikethrough
+
+    This can be useful for content that people also open in Jupyter or Colab, which show `~~text~~` as strikethrough.
 
 (setting:infer_dois_from_urls)=
 infer_dois_from_urls
@@ -157,25 +170,45 @@ Two common sources of noisy warnings also provide keys, so you can ignore specif
 - `directive-options-correct` uses `<directive>.<option>` as the key, e.g. `code-cell.cell_style` for `unexpected option "cell_style" provided (in code-cell)`.
 - `valid-page-frontmatter` uses the dot-separated path of an ignored (unknown) frontmatter key, e.g. `jupytext.encoding` or `language_info`.
 
+Use a glob such as `code-cell.*` to ignore every unexpected option of one directive. See the example below, which also shows how to combine keys with `paths`. Run myst with `--debug` to see the exact rule and key for any message.
+
+### Restrict rules to certain files with `paths`
+
+A rule can also be limited to the files where the issue is reported, using `paths`. Each entry is a glob pattern that MyST matches against the file path relative to the folder that contains `myst.yml`, with `/` separators. When a rule has both `keys` and `paths`, both must match. The first matching rule wins, so put more specific rules first.
+
 ```{code-block} yaml
 :filename: myst.yml
 project:
   error_rules:
+    # Ignore broken links in the meeting notes (paths only: any link in these files)
+    - rule: link-resolves
+      paths:
+        - 'meeting-notes/**/*'
+      severity: ignore
+    # Downgrade the remaining ones for these URLs to warnings (keys only: any file)
+    - rule: link-resolves
+      keys:
+        - 'https://github.com/**'
+      severity: warn
+    # Ignore unexpected cell options, but only in the notebooks folder (keys AND paths)
     - rule: directive-options-correct
       keys:
         - 'code-cell.cell_style'
-        - 'code-cell.jupyter'
+        - 'code-cell.scrolled'
+      paths:
+        - 'notebooks/**/*'
+    # Ignore Jupytext metadata in the frontmatter of every page
     - rule: valid-page-frontmatter
       keys:
         - 'jupytext.*'
         - 'language_info'
 ```
 
-Use a glob such as `code-cell.*` to ignore every unexpected option of one directive. Run myst with `--debug` to see the exact rule and key for any message.
+Some messages are about a file that is not a source page, such as a config file or an image being converted. These messages use the path of that file. Messages without any file never match a rule that has `paths`. Run myst with `--debug` to see the file path attached to each message.
 
 ### Pattern Matching in Keys
 
-Keys support glob patterns, allowing you to match multiple URLs or paths with a single pattern. Patterns use the same glob syntax as many modern build tools:
+Keys support glob patterns, allowing you to match multiple URLs or paths with a single pattern. Patterns use the same glob syntax as many modern build tools. Matching is case-sensitive, for both `keys` and `paths`, and:
 
 - `*` matches any characters except `/` (e.g., `https://example.com/*` matches `https://example.com/page` but not `https://example.com/path/to/page`)
 - `**` matches any characters including `/` (e.g., `https://example.org/**` matches all URLs under `example.org`)
