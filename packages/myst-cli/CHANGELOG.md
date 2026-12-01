@@ -1,5 +1,27 @@
 # myst-cli
 
+## 1.15.0
+
+### Minor Changes
+
+- 4d1e858: Add a `project.settings.parser.strikethrough` setting that parses `~~text~~` as strikethrough. It is off by default.
+- 30f0ea3: Add `paths` to `error_rules` to restrict a rule to files that match glob patterns. A rule can combine `paths` with `keys`. The `--debug` suppression hint now shows the file path.
+
+### Patch Changes
+
+- Updated dependencies [4d1e858]
+- Updated dependencies [53b8387]
+- Updated dependencies [30f0ea3]
+  - myst-frontmatter@1.13.0
+  - myst-to-tex@1.1.1
+  - myst-config@1.13.0
+  - myst-transforms@1.4.1
+  - myst-common@1.13.0
+  - myst-spec-ext@1.13.0
+  - tex-to-myst@1.1.1
+  - myst-parser@1.8.1
+  - myst-migrate@1.15.0
+
 ## 1.14.0
 
 ### Minor Changes

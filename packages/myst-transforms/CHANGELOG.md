@@ -1,5 +1,16 @@
 # myst-transforms
 
+## 1.4.1
+
+### Patch Changes
+
+- Updated dependencies [6586c19]
+- Updated dependencies [4d1e858]
+  - myst-to-html@1.8.1
+  - myst-frontmatter@1.13.0
+  - myst-common@1.13.0
+  - myst-spec-ext@1.13.0
+
 ## 1.4.0
 
 ### Minor Changes

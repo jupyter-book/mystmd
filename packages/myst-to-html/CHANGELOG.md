@@ -1,5 +1,12 @@
 # myst-to-html
 
+## 1.8.1
+
+### Patch Changes
+
+- 6586c19: Restore comment node parsing
+- myst-common@1.13.0
+
 ## 1.8.0
 
 ### Minor Changes

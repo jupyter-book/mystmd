@@ -1,5 +1,13 @@
 # myst-parser
 
+## 1.8.1
+
+### Patch Changes
+
+- myst-common@1.13.0
+  - myst-directives@1.8.1
+  - myst-roles@1.8.1
+
 ## 1.8.0
 
 ### Minor Changes

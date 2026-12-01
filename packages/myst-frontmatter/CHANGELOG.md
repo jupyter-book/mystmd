@@ -1,5 +1,11 @@
 # myst-frontmatter
 
+## 1.13.0
+
+### Minor Changes
+
+- 4d1e858: Add a `project.settings.parser.strikethrough` setting that parses `~~text~~` as strikethrough. It is off by default.
+
 ## 1.12.0
 
 ### Patch Changes
