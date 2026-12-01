@@ -2,7 +2,7 @@ import { unified } from 'unified';
 import type { Options } from 'rehype-parse';
 import rehypeParse from 'rehype-parse';
 import rehypeRemark from 'rehype-remark';
-import type { Handle, State } from 'hast-util-to-mdast';
+import type { Handle, NodeHandle, State } from 'hast-util-to-mdast';
 import type { Nodes as MdastNodes } from 'mdast';
 import { remove } from 'unist-util-remove';
 import { selectAll } from 'unist-util-select';
@@ -96,9 +96,16 @@ export function htmlToMdast(value: string, opts?: HtmlToMdastOptions): GenericNo
       n.tagName = '_brKeep';
     });
   }
-  const handlers: Record<string, Handle> = { _brKeep: brKeep as Handle, ...opts?.htmlHandlers };
+  const handlers: Record<string, Handle> = {
+    _brKeep: brKeep as Handle,
+    ...opts?.htmlHandlers,
+  };
+  const nodeHandlers: Record<string, NodeHandle> = {
+    comment: (state: State, node: any) =>
+      createMdastNode(state, node, 'comment', {}, node.value) as MdastNodes,
+  };
   const mdast = unified()
-    .use(rehypeRemark, { handlers, document: opts?.document ?? true })
+    .use(rehypeRemark, { handlers, nodeHandlers, document: opts?.document ?? true })
     .runSync(hast);
   const children = normalizeBreaks(mdast.children as GenericNode[]);
   const root = { type: 'root', children };
