@@ -1,5 +1,12 @@
 # myst-common
 
+## 1.13.0
+
+### Patch Changes
+
+- Updated dependencies [4d1e858]
+  - myst-frontmatter@1.13.0
+
 ## 1.12.0
 
 ### Minor Changes

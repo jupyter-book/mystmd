@@ -1,5 +1,12 @@
 # myst-directives
 
+## 1.8.1
+
+### Patch Changes
+
+- myst-common@1.13.0
+  - myst-spec-ext@1.13.0
+
 ## 1.8.0
 
 ### Minor Changes

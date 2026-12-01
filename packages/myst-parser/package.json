@@ -1,6 +1,6 @@
 {
   "name": "myst-parser",
-  "version": "1.8.0",
+  "version": "1.8.1",
   "description": "Markdown parser for MyST markdown in JavaScript",
   "author": "Rowan Cockett <rowan@curvenote.com>",
   "homepage": "https://github.com/jupyter-book/mystmd/tree/main/packages/myst-parser",
@@ -50,9 +50,9 @@
     "markdown-it-front-matter": "^0.2.4",
     "markdown-it-myst": "1.1.0",
     "markdown-it-task-lists": "^2.1.1",
-    "myst-common": "^1.12.0",
-    "myst-directives": "^1.8.0",
-    "myst-roles": "^1.8.0",
+    "myst-common": "^1.13.0",
+    "myst-directives": "^1.8.1",
+    "myst-roles": "^1.8.1",
     "myst-spec": "^0.0.7",
     "unified": "^11.0.5",
     "unist-builder": "^4.0.0",
@@ -70,9 +70,9 @@
     "@types/js-yaml": "^4.0.5",
     "@types/mdast": "^4.0.4",
     "js-yaml": "^4.1.0",
-    "myst-spec-ext": "^1.12.0",
-    "myst-to-html": "^1.8.0",
-    "myst-transforms": "^1.4.0",
+    "myst-spec-ext": "^1.13.0",
+    "myst-to-html": "^1.8.1",
+    "myst-transforms": "^1.4.1",
     "rehype-stringify": "^10.0.1"
   }
 }
