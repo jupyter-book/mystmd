@@ -115,7 +115,10 @@ export function ensureCaptionIsParagraph(tree: GenericParent) {
 }
 
 export function convertHtmlToMdast(tree: GenericParent, opts?: HtmlToMdastOptions) {
-  const handlers = { ...defaultHtmlToMdastOptions.htmlHandlers, ...opts?.htmlHandlers };
+  const handlers = {
+    ...defaultHtmlToMdastOptions.htmlHandlers,
+    ...opts?.htmlHandlers,
+  };
   const otherOptions = { ...defaultHtmlToMdastOptions, ...opts };
   const htmlNodes = selectAll('html', tree);
   htmlNodes.forEach((node: GenericNode) => {
