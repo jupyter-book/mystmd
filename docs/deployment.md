@@ -60,7 +60,7 @@ A static site needs an `index.html` at its root.
 MyST generates one automatically when your site has a single project built at the root URL, which is the default.
 
 If a root `index.html` is _not_ generated, your project is being built under a nested URL instead of at the root.
-You're probably using the [deprecated `projects:` configuration](#multiple-projects-deprecated), and should remove it.
+Check your `myst.yml` configuration to make sure the site is a single project at the root URL.
 
 :::
 
