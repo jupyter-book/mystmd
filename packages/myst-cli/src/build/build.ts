@@ -221,6 +221,13 @@ function extToKind(ext: string): string {
 export async function build(session: ISession, files: string[], opts: BuildOpts) {
   const { site, all, watch, writeDOIBib } = opts;
   const performSiteBuild = all || (files.length === 0 && exportSite(session, opts)) || writeDOIBib;
+  // Check for the site configuration before any other export runs, so that
+  // `--all` does not build docx, pdf, etc. first and then fail on the site
+  if (performSiteBuild && !selectors.selectCurrentSiteConfig(session.store.getState())) {
+    throw new Error(
+      `🌎 No site configuration found. To build a site, first run '${binaryName()} init --site'`,
+    );
+  }
   const exportOptionsList = await collectAllBuildExportOptions(session, files, opts);
   // TODO: generalize and pull this out!
   const buildLog: Record<string, any> = {
@@ -268,25 +275,18 @@ export async function build(session: ISession, files: string[], opts: BuildOpts)
     await localArticleExport(session, exportOptionsList, opts);
   }
   if (performSiteBuild) {
-    const siteConfig = selectors.selectCurrentSiteConfig(session.store.getState());
-    if (!siteConfig) {
-      throw new Error(
-        `🌎 No site configuration found. To build a site, first run '${binaryName()} init --site'`,
+    session.log.info(`🌎 Building ${readableName()} site`);
+    if (watch) {
+      session.log.warn(
+        `Site content will not be watched and updated; use '${binaryName()} start' instead`,
       );
+    }
+    if (opts.html) {
+      buildLog.buildHtml = true;
+      await buildHtml(session, opts);
     } else {
-      session.log.info(`🌎 Building ${readableName()} site`);
-      if (watch) {
-        session.log.warn(
-          `Site content will not be watched and updated; use '${binaryName()} start' instead`,
-        );
-      }
-      if (opts.html) {
-        buildLog.buildHtml = true;
-        await buildHtml(session, opts);
-      } else {
-        buildLog.buildSite = true;
-        await buildSite(session, opts);
-      }
+      buildLog.buildSite = true;
+      await buildSite(session, opts);
     }
   }
   writeJsonLogs(session, 'myst.build.json', buildLog);
