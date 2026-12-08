@@ -1,5 +1,14 @@
 # myst-ext-proof
 
+## 1.0.16
+
+### Patch Changes
+
+- Updated dependencies [b576368]
+  - myst-spec@0.0.8
+  - myst-directives@1.8.2
+  - myst-common@1.13.1
+
 ## 1.0.15
 
 ### Patch Changes

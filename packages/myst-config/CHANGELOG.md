@@ -1,5 +1,12 @@
 # myst-config
 
+## 1.13.1
+
+### Patch Changes
+
+- myst-common@1.13.1
+  - myst-frontmatter@1.13.1
+
 ## 1.13.0
 
 ### Minor Changes

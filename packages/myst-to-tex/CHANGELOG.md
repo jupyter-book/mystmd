@@ -1,5 +1,16 @@
 # myst-to-tex
 
+## 1.1.2
+
+### Patch Changes
+
+- Updated dependencies [b576368]
+  - myst-spec@0.0.8
+  - myst-common@1.13.1
+  - myst-ext-proof@1.0.16
+  - myst-spec-ext@1.13.1
+  - myst-frontmatter@1.13.1
+
 ## 1.1.1
 
 ### Patch Changes

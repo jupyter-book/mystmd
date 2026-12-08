@@ -1,5 +1,15 @@
 # myst-to-md
 
+## 1.1.1
+
+### Patch Changes
+
+- b576368: Add a `height` option to the `{iframe}` directive.
+- Updated dependencies [b576368]
+  - myst-spec@0.0.8
+  - myst-common@1.13.1
+  - myst-frontmatter@1.13.1
+
 ## 1.1.0
 
 ### Minor Changes

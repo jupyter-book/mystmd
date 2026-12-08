@@ -1,5 +1,13 @@
 # myst-to-html
 
+## 1.8.2
+
+### Patch Changes
+
+- Updated dependencies [b576368]
+  - myst-spec@0.0.8
+  - myst-common@1.13.1
+
 ## 1.8.1
 
 ### Patch Changes
