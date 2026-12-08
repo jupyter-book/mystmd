@@ -370,7 +370,10 @@ function tabItem(node: any, _: Parent, state: NestedState, info: Info): string {
 }
 
 function iframe(node: any, _: Parent, state: NestedState, info: Info): string {
-  const handler = writeStaticDirective('iframe', { argsKey: 'src', keys: IMAGE_DIRECTIVE_OPTS });
+  const handler = writeStaticDirective('iframe', {
+    argsKey: 'src',
+    keys: [...IMAGE_DIRECTIVE_OPTS, 'height'],
+  });
   return handler(node, _, state, info);
 }
 
