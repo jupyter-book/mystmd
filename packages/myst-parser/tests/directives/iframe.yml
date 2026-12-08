@@ -6,6 +6,7 @@ cases:
       ---
       label: example
       width: 5%
+      height: 600px
       ---
       ```
     mdast:
@@ -17,12 +18,14 @@ cases:
           options:
             label: example
             width: 5%
+            height: 600px
           children:
             - type: iframe
               src: https://www.example.com
               identifier: example
               label: example
               width: 5%
+              height: 600px
   - title: iframe with caption
     markdown: |-
       ```{iframe} https://www.example.com

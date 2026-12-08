@@ -15,6 +15,10 @@ export const iframeDirective: DirectiveSpec = {
       type: String,
       doc: 'The iframe width, in CSS units, for example `50%` or `300px`.',
     },
+    height: {
+      type: String,
+      doc: 'The iframe height, in fixed CSS units, for example `600px` or `80vh`.',
+    },
     align: {
       type: String,
       doc: 'The alignment of the iframe in the page. Choose one of `left`, `center` or `right`',
@@ -34,6 +38,7 @@ export const iframeDirective: DirectiveSpec = {
       type: 'iframe',
       src: data.arg as string,
       width: data.options?.width as string,
+      height: data.options?.height as string,
       align: data.options?.align as Iframe['align'],
       title: data.options?.title as string,
     };
