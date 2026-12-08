@@ -1,5 +1,27 @@
 # myst-cli
 
+## 1.15.1
+
+### Patch Changes
+
+- Updated dependencies [b576368]
+  - myst-spec@0.0.8
+  - myst-to-md@1.1.1
+  - myst-common@1.13.1
+  - myst-execute@0.6.1
+  - myst-ext-proof@1.0.16
+  - myst-parser@1.8.2
+  - myst-spec-ext@1.13.1
+  - myst-to-docx@1.1.1
+  - myst-to-jats@1.1.1
+  - myst-to-tex@1.1.2
+  - myst-to-typst@0.1.1
+  - myst-transforms@1.4.2
+  - tex-to-myst@1.1.2
+  - myst-config@1.13.1
+  - myst-frontmatter@1.13.1
+  - myst-migrate@1.15.1
+
 ## 1.15.0
 
 ### Minor Changes

@@ -1,5 +1,11 @@
 # myst-spec
 
+## 0.0.8
+
+### Patch Changes
+
+- b576368: Add a `height` option to the `{iframe}` directive.
+
 ## 0.0.7
 
 ### Patch Changes

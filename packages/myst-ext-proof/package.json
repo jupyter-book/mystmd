@@ -1,6 +1,6 @@
 {
   "name": "myst-ext-proof",
-  "version": "1.0.15",
+  "version": "1.0.16",
   "sideEffects": false,
   "license": "MIT",
   "description": "MyST extension for proofs",
@@ -31,13 +31,13 @@
     "url": "https://github.com/jupyter-book/mystmd/issues"
   },
   "dependencies": {
-    "myst-spec": "^0.0.7",
-    "myst-common": "^1.12.0",
-    "myst-directives": "^1.8.0"
+    "myst-spec": "^0.0.8",
+    "myst-common": "^1.13.1",
+    "myst-directives": "^1.8.2"
   },
   "devDependencies": {
     "@repo/eslint-config": "workspace:*",
     "eslint": "^10.14.0",
-    "myst-parser": "^1.8.0"
+    "myst-parser": "^1.8.2"
   }
 }

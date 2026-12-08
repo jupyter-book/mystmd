@@ -1,5 +1,12 @@
 # myst-roles
 
+## 1.8.2
+
+### Patch Changes
+
+- myst-common@1.13.1
+  - myst-spec-ext@1.13.1
+
 ## 1.8.1
 
 ### Patch Changes

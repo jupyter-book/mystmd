@@ -1,5 +1,14 @@
 # myst-execute
 
+## 0.6.1
+
+### Patch Changes
+
+- Updated dependencies [b576368]
+  - myst-spec@0.0.8
+  - myst-common@1.13.1
+  - myst-frontmatter@1.13.1
+
 ## 0.6.0
 
 ### Minor Changes

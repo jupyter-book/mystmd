@@ -1,5 +1,12 @@
 # myst-spec-ext
 
+## 1.13.1
+
+### Patch Changes
+
+- Updated dependencies [b576368]
+  - myst-spec@0.0.8
+
 ## 1.13.0
 
 No changes in this release.
