@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import yaml from 'js-yaml';
 import { visit } from 'unist-util-visit';
 import { mystParse } from '../src';
@@ -34,10 +35,8 @@ const SKIP_TESTS = [
   '506', // This is a link issue?
 ];
 
-// TODO: import this from myst-spec properly!
-const directory = fs.existsSync('../../node_modules/myst-spec/dist/examples')
-  ? '../../node_modules/myst-spec/dist/examples'
-  : '../../../node_modules/myst-spec/dist/examples';
+const mystSpecPackageJson = createRequire(import.meta.url).resolve('myst-spec/package.json');
+const directory = path.join(path.dirname(mystSpecPackageJson), 'dist/examples');
 
 const files: string[] = fs.readdirSync(directory).filter((name) => name.endsWith('.yml'));
 
@@ -202,12 +201,10 @@ describe('Testing mdast --> html conversions', () => {
             allowDangerousHtml: true,
           },
         });
-        // Attribute order swap does not affect the html.
-        // This change is related to a change to mdast-util-to-hast
-        // and will be upstreamed to myst-spec.
+        // mdast-util-to-hast@13 writes the backref attribute (equivalently) with an empty value
         const i = html.replace(
-          '<h2 id="footnote-label" class="sr-only">',
-          '<h2 class="sr-only" id="footnote-label">',
+          /data-footnote-backref class="data-footnote-backref" aria-label="Back to content"/g,
+          'data-footnote-backref="" aria-label="Back to content" class="data-footnote-backref"',
         );
         expect(normalize(newHTML)).toEqual(normalize(i));
       }

@@ -68,7 +68,9 @@ export function blockMetadataTransform(mdast: GenericParent, file: VFile) {
     // Minor cleanup
     if (block.data && Object.keys(block.data).length === 0) delete block.data;
 
-    const label = block.data?.label ?? block.data?.id;
+    // Manual label set from cell metadata
+    const label = block.data?.label;
+
     if (typeof label === 'string') {
       const normalized = normalizeLabel(label);
       if (normalized) {
@@ -79,13 +81,17 @@ export function blockMetadataTransform(mdast: GenericParent, file: VFile) {
         delete block.data.label;
       }
     }
-    if (block.identifier) {
-      const codeNode = select('code', block) as any as Code | null;
-      if (codeNode !== null && !codeNode.identifier) {
+
+    // Did the user set a label? Choose to only propagate IDs if so.
+    const hasExplicitLabel = typeof block.label === 'string';
+
+    if (block.identifier && hasExplicitLabel) {
+      const codeNode = select('code', block) as any as Code | undefined;
+      if (codeNode && !codeNode.identifier) {
         codeNode.identifier = `${block.identifier}-code`;
       }
-      const outputsNode = select('outputs', block) as GenericNode | null;
-      if (outputsNode !== null && !outputsNode.identifier) {
+      const outputsNode = select('outputs', block) as GenericNode | undefined;
+      if (outputsNode && !outputsNode.identifier) {
         // Label outputs node
         outputsNode.identifier = `${block.identifier}-outputs`;
         // Enumerate outputs

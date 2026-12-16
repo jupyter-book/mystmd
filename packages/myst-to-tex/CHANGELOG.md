@@ -1,5 +1,72 @@
 # myst-to-tex
 
+## 1.1.1
+
+### Patch Changes
+
+- 53b8387: Add support for small caps ({sc} role) in tex output
+- Updated dependencies [4d1e858]
+  - myst-frontmatter@1.13.0
+  - myst-common@1.13.0
+  - myst-spec-ext@1.13.0
+
+## 1.1.0
+
+### Minor Changes
+
+- fe3a7d4: Upgrade to `unified@11`, `vfile@6`, `@types/mdast@4`, `@types/unist@3` and the current majors of the unist, mdast and hast utilities.
+  
+  Changes visible to users and plugin authors:
+  
+  - Cross-reference and caption text filled from templates is now a single text node in the site JSON (e.g. `"Figure 1:"` instead of `"Figure "`, `"1"` and `":"`). Rendered output is unchanged.
+  - TypeScript plugins and libraries now see the `unified@11` and `@types/unist@3` types. `utils.select` in the plugin API still returns `null` when nothing matches, but plugins calling `unist-util-select` directly now get `undefined`.
+  - `TransformSpec.plugin` is typed as a `GenericParent` transformer, which may be async. `MessageInfo.node` and `toText` accept any node, and `forcedRemove` is now exported from `myst-common`.
+  - `myst-to-html` exports `htmlToMdast` and `createMdastNode`, the HTML to mdast conversion shared with `myst-transforms`.
+
+### Patch Changes
+
+- 5a2b22e: Update eslint package metadata
+- Updated dependencies [5a2b22e]
+- Updated dependencies [fe3a7d4]
+  - myst-common@1.12.0
+  - myst-ext-proof@1.0.15
+  - myst-frontmatter@1.12.0
+  - myst-spec@0.0.7
+  - myst-spec-ext@1.12.0
+
+## 1.0.48
+
+### Patch Changes
+
+- 5c0347d: Use vitest for the test runner
+- 138805c: Fix test invocation
+- Updated dependencies [d258a30]
+- Updated dependencies [5c0347d]
+- Updated dependencies [138805c]
+  - myst-frontmatter@1.10.2
+  - myst-ext-proof@1.0.14
+  - myst-common@1.10.2
+  - myst-spec-ext@1.10.2
+
+## 1.0.47
+
+### Patch Changes
+
+- 95aa76d: Update package metadata
+- Updated dependencies [7fda16f]
+- Updated dependencies [aba633a]
+- Updated dependencies [d09d3e5]
+- Updated dependencies [029025f]
+- Updated dependencies [a540867]
+- Updated dependencies [68ee310]
+- Updated dependencies [95aa76d]
+- Updated dependencies [403caed]
+  - myst-common@1.10.1
+  - myst-spec@0.0.6
+  - myst-frontmatter@1.10.1
+  - myst-ext-proof@1.0.13
+  - myst-spec-ext@1.10.1
+
 ## 1.0.46
 
 ## 1.0.45

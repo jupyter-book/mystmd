@@ -1,6 +1,6 @@
 {
   "name": "citation-js-utils",
-  "version": "1.2.8",
+  "version": "1.2.12",
   "description": "Utilities for citation-js.",
   "type": "module",
   "exports": "./dist/index.js",
@@ -10,10 +10,9 @@
   ],
   "scripts": {
     "clean": "rimraf dist",
-    "lint": "eslint -c .eslintrc.cjs src/**/*.ts",
-    "lint:format": "prettier --check \"src/**/*.ts\" \"tests/**/*.ts\"",
-    "test": "bun test",
-    "test:watch": "bun test --watch",
+    "lint": "eslint -c eslint.config.mjs src/**/*.ts",
+    "test": "vitest run",
+    "test:watch": "vitest watch",
     "build:esm": "tsc",
     "build": "npm-run-all -l clean -p build:esm"
   },
@@ -31,16 +30,21 @@
   },
   "homepage": "https://github.com/jupyter-book/mystmd/tree/main/packages/citation-js-utils",
   "engines": {
-    "node": ">=20",
+    "node": ">=22",
     "npm": ">=10"
   },
   "dependencies": {
     "@citation-js/core": "^0.7.18",
     "@citation-js/plugin-bibtex": "^0.7.18",
     "@citation-js/plugin-csl": "^0.7.18",
+    "he": "^1.2.0",
+    "doi-utils": "^2.0.5",
     "sanitize-html": "^2.7.0"
   },
   "devDependencies": {
+    "@repo/eslint-config": "workspace:*",
+    "eslint": "^10.14.0",
+    "@types/he": "^1.2.0",
     "@types/sanitize-html": "^2.6.2"
   }
 }

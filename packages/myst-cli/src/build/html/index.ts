@@ -10,7 +10,7 @@
 
 import fs from 'fs-extra';
 import path from 'node:path';
-import { writeFileToFolder } from 'myst-cli-utils';
+import { writeFileToFolder, createNpmLogger, makeExecutable } from 'myst-cli-utils';
 import type { MystXRefs } from 'myst-transforms';
 import type { ISession } from '../../session/types.js';
 import type { StartOptions } from '../site/start.js';
@@ -25,25 +25,17 @@ import type { LocalProjectPage } from '../../project/types.js';
 
 const limitConnections = pLimit(5);
 
-/**
- * Return true if any project in the current site has thebe configured.
- * `project: jupyter: ...` aliases to `project: thebe`.
- */
-function siteUsesThebe(session: ISession): boolean {
-  const state = session.store.getState();
-  const siteConfig = selectors.selectCurrentSiteConfig(state);
-  return (siteConfig?.projects ?? []).some(
-    (proj) => !!proj.path && !!selectors.selectLocalProjectConfig(state, proj.path)?.thebe,
-  );
-}
-
 export async function currentSiteRoutes(
   session: ISession,
   host: string,
   baseurl: string | undefined,
-): Promise<{ url: string; path: string; binary?: boolean }[]> {
+): Promise<{ url: string; path: string; binary?: boolean; optional?: boolean }[]> {
   const state = session.store.getState();
   const siteConfig = selectors.selectCurrentSiteConfig(state);
+  // Without a configured favicon, the theme falls back to fetching a default
+  // icon from mystmd.org; that fetch is optional, so that if the remote site is
+  // down it doesn't break the build.
+  const hasFavicon = !!siteConfig?.options?.favicon;
   return (siteConfig?.projects ?? [])
     ?.map((proj) => {
       if (!proj.path) return [];
@@ -58,7 +50,10 @@ export async function currentSiteRoutes(
         (page): page is LocalProjectPage => !!(page as any).slug,
       );
       return [
-        { url: `${host}${projSlug}${siteIndex}`, path: path.join(proj.slug ?? '', 'index.html') },
+        {
+          url: `${host}${projSlug}${siteIndex}`,
+          path: path.join(proj.slug ?? '', 'index.html'),
+        },
         ...pages.map((page) => {
           const pageSlug = slugToUrl(page.slug);
           return {
@@ -82,11 +77,12 @@ export async function currentSiteRoutes(
           url: `${host}/${asset}`,
           path: asset,
         })),
-        ...['favicon.ico'].map((asset) => ({
-          url: `${host}/${asset}`,
-          path: asset,
+        {
+          url: `${host}/favicon.ico`,
+          path: 'favicon.ico',
           binary: true,
-        })),
+          optional: !hasFavicon,
+        },
       ];
     })
     .flat();
@@ -174,6 +170,8 @@ function getBaseUrl(session: ISession): string | undefined {
  */
 export async function buildHtml(session: ISession, opts: StartOptions) {
   const template = await getSiteTemplate(session, opts);
+  // Ask template for command to render itself into HTML
+  const renderCommand = (template.getValidatedTemplateYml().build as any)?.render;
   // The BASE_URL env variable allows for mounting the site in a folder, e.g., github pages
   const baseurl = getBaseUrl(session);
   // Note, this process is really only for Remix templates
@@ -181,50 +179,103 @@ export async function buildHtml(session: ISession, opts: StartOptions) {
   const htmlDir = path.join(session.buildPath(), 'html');
   fs.rmSync(htmlDir, { recursive: true, force: true });
   fs.mkdirSync(htmlDir, { recursive: true });
-  const appServer = await startServer(session, { ...opts, buildStatic: true, baseurl });
-  if (!appServer) return;
-  const host = `http://localhost:${appServer.port}`;
-  const routes = await currentSiteRoutes(session, host, baseurl);
-
-  // Fetch all HTML pages and assets by the template
-  await Promise.all(
-    routes.map(async (route) =>
-      limitConnections(async () => {
-        const resp = await fetchWithRetry(session, route.url);
-        if (!resp.ok) {
-          session.log.error(`Error fetching ${route.url}`);
-          return;
-        }
-        if (route.binary && resp.body) {
-          await new Promise<void>((resolve) => {
-            const filename = path.join(htmlDir, route.path);
-            if (!fs.existsSync(filename)) fs.mkdirSync(path.dirname(filename), { recursive: true });
-            const fileWriteStream = fs.createWriteStream(filename);
-            resp.body!.pipe(fileWriteStream);
-            fileWriteStream.on('finish', resolve);
-          });
-        } else {
-          const content = await resp.text();
-          writeFileToFolder(path.join(htmlDir, route.path), content);
-        }
-      }),
-    ),
-  );
-  await appServer.stop();
-
-  // Copy files for the template used.
-
-  // Skip thebe JS chunks unless they are required.
-  const templateBuildDir = path.join(template.templatePath, 'public');
-  const hasThebe = siteUsesThebe(session);
-  fs.copySync(templateBuildDir, htmlDir, {
-    filter: (src) =>
-      hasThebe ||
-      !path.basename(src).match(/^(\d+\.)?(thebe-(core|lite)(\.min)?\.js|thebe-core.*\.css)$/),
+  const appServer = await startServer(session, {
+    ...opts,
+    buildStatic: true,
+    baseurl,
+    // We do not need a running site if the template knows how to render itself
+    headless: renderCommand !== undefined,
   });
+  if (!appServer) return;
 
-  // Copy all of the static assets
-  fs.copySync(session.publicPath(), path.join(htmlDir, 'build'));
+  // Use the template to render itself
+  if (renderCommand !== undefined) {
+    // Run pre-rendering
+    const cdn_url = `http://localhost:${appServer.contentServer.port}`;
+    await makeExecutable(renderCommand, createNpmLogger(session), {
+      cwd: template.templatePath,
+      env: {
+        ...process.env,
+        BASE_URL: baseurl,
+        BUILD_DIRECTORY: htmlDir,
+        CONTENT_CDN: cdn_url,
+      },
+    })();
+  }
+  // Fallback on fetch-based rendering (deprecated)
+  else {
+    const host = `http://localhost:${appServer.port}`;
+    const routes = await currentSiteRoutes(session, host, baseurl);
+
+    // Fetch all HTML pages and assets by the template
+    await Promise.all(
+      routes.map(async (route) =>
+        limitConnections(async () => {
+          try {
+            const resp = await fetchWithRetry(session, route.url);
+            if (!resp.ok) {
+              session.log.error(`Error fetching ${route.url}`);
+              return;
+            }
+            if (route.binary && resp.body) {
+              await new Promise<void>((resolve, reject) => {
+                const filename = path.join(htmlDir, route.path);
+                if (!fs.existsSync(filename))
+                  fs.mkdirSync(path.dirname(filename), { recursive: true });
+                const fileWriteStream = fs.createWriteStream(filename);
+                resp.body!.pipe(fileWriteStream);
+                resp.body!.on('error', reject);
+                fileWriteStream.on('error', reject);
+                fileWriteStream.on('finish', resolve);
+              });
+            } else {
+              const content = await resp.text();
+              writeFileToFolder(path.join(htmlDir, route.path), content);
+            }
+          } catch (error) {
+            if (!route.optional) throw error;
+            session.log.warn(
+              `Could not fetch optional asset ${route.url}: ${(error as Error).message}`,
+            );
+          }
+        }),
+      ),
+    );
+
+    // Copy all of the static assets
+    fs.copySync(session.publicPath(), path.join(htmlDir, 'build'));
+    fs.copySync(
+      path.join(session.sitePath(), 'myst.search.json'),
+      path.join(htmlDir, 'myst.search.json'),
+    );
+
+    // MyST content-server `myst.xref.json` objects contain `/content`/
+    // as a marker for the "root" URL of the deployed site.
+    // Meanwhile, MyST tooling expects links to be relative to the root.
+    // We therefore must strip off `/content/` such that this holds true.
+    const xrefs = JSON.parse(
+      fs.readFileSync(path.join(session.sitePath(), 'myst.xref.json')).toString(),
+    ) as MystXRefs;
+    xrefs.references?.forEach((ref) => {
+      ref.data = ref.data?.replace(/^\/content/, '');
+    });
+    fs.writeFileSync(path.join(htmlDir, 'myst.xref.json'), JSON.stringify(xrefs));
+
+    // Copy the files for the template used.
+    //
+    // This always includes the thebe JS chunks, even when no project enables
+    // `thebe`/`jupyter`. The myst-theme uses thebe-core to render Jupyter cell
+    // outputs, so these chunks are required for outputs to render at all.
+    const templateBuildDir = path.join(template.templatePath, 'public');
+    fs.copySync(templateBuildDir, htmlDir);
+    fs.copySync(path.join(session.sitePath(), 'config.json'), path.join(htmlDir, 'config.json'));
+    fs.copySync(path.join(session.sitePath(), 'public.json'), path.join(htmlDir, 'public.json'));
+    fs.copySync(path.join(session.sitePath(), 'objects.inv'), path.join(htmlDir, 'objects.inv'));
+
+    // We need to go through and change all links to the right folder
+    rewriteAssetsFolder(htmlDir, baseurl);
+  }
+  await appServer.stop();
 
   // Copy user static files to html build root
   const siteConfig = selectors.selectCurrentSiteConfig(session.store.getState());
@@ -233,26 +284,6 @@ export async function buildHtml(session: ISession, opts: StartOptions) {
     const projectConfig = selectors.selectLocalProjectConfig(session.store.getState(), proj.path);
     copyStaticFiles(session, projectConfig?.static_files ?? [], htmlDir, proj.path);
   }
-  fs.copySync(path.join(session.sitePath(), 'config.json'), path.join(htmlDir, 'config.json'));
-  fs.copySync(path.join(session.sitePath(), 'objects.inv'), path.join(htmlDir, 'objects.inv'));
-
-  // NOTE: HTML static output needs to patch the contents, this is done on the fly by the server
-  const xrefs = JSON.parse(
-    fs.readFileSync(path.join(session.sitePath(), 'myst.xref.json')).toString(),
-  ) as MystXRefs;
-  xrefs.references?.forEach((ref) => {
-    ref.data = ref.data?.replace(/^\/content/, '');
-  });
-  fs.writeFileSync(path.join(htmlDir, 'myst.xref.json'), JSON.stringify(xrefs));
-
-  // Copy the search index
-  fs.copySync(
-    path.join(session.sitePath(), 'myst.search.json'),
-    path.join(htmlDir, 'myst.search.json'),
-  );
-
-  // We need to go through and change all links to the right folder
-  rewriteAssetsFolder(htmlDir, baseurl);
 
   // Explicitly close the process as the web server doesn't always stop?
   process.exit(0);

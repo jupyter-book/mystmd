@@ -25,7 +25,7 @@ jobs:
       published: ${{ steps.changesets.outputs.published }}
     steps:
       - name: Checkout Repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           fetch-depth: 2
           submodules: recursive
@@ -34,13 +34,13 @@ jobs:
         run: bun run test
       - name: Version bump and create pull request OR publish to npm
         id: changesets
-        uses: changesets/action@v1
+        uses: changesets/action@v2
         with:
-          version: bun run version
-          publish: bun run publish:ci
-          commit: 🚀 Release
-          title: 🚀 Release
-          createGithubReleases: false
+          version-script: bun run version
+          publish-script: bun run publish:ci
+          commit-message: 🚀 Release
+          pr-title: 🚀 Release
+          create-github-releases: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Build Python package
@@ -52,12 +52,12 @@ jobs:
           python -m build
         working-directory: packages/mystmd-py
       - name: Store the Python packages
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: python-package-distributions
           path: packages/mystmd-py/dist/
       - name: Store the JS packages
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: js-package-distributions
           path: packages/mystmd/dist/
@@ -75,7 +75,7 @@ jobs:
       id-token: write
     steps:
       - name: Download all the dists
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: python-package-distributions
           path: dist/
@@ -89,7 +89,7 @@ jobs:
       tag_name: ${{ steps.get_tag.outputs.tag_name }}
     steps:
       - name: Checkout Repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
       - name: Get tag name from package.json
         id: get_tag
         run: |
@@ -107,4 +107,15 @@ jobs:
     uses: ./.github/workflows/publish-github-release.yml
     with:
       tag_name: ${{ needs.get-tag.outputs.tag_name }}
+    secrets: inherit
+
+  # Update our documentation if we've successfully released
+  deploy-docs:
+    name: Deploy Documentation
+    needs:
+      - release-npm
+    if: ${{ always() && needs.release-npm.result == 'success' }}
+    uses: ./.github/workflows/docs.yml
+    with:
+      published: ${{ needs.release-npm.outputs.published == 'true' }}
     secrets: inherit

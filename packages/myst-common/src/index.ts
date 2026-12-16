@@ -5,10 +5,12 @@ export {
   fileWarn,
   fileInfo,
   createId,
+  normalizeIdentifier,
   normalizeLabel,
   createHtmlId,
   transferTargetAttrs,
   liftChildren,
+  forcedRemove,
   setTextAsChild,
   copyNode,
   mergeTextNodes,
@@ -34,9 +36,6 @@ export {
 export type { IndexTypeLists } from './indices.js';
 export type { MessageInfo } from './utils.js';
 export type {
-  IExpressionResult,
-  IExpressionError,
-  IExpressionOutput,
   GenericNode,
   GenericParent,
   Citations,

@@ -7,6 +7,7 @@ export type MystToTexSettings = {
 
 export type ParserSettings = {
   dollarmath?: boolean;
+  strikethrough?: boolean;
 };
 
 export type ProjectSettings = {
@@ -15,4 +16,5 @@ export type ProjectSettings = {
   output_matplotlib_strings?: OutputRemovalOptions;
   myst_to_tex?: MystToTexSettings;
   parser?: ParserSettings;
+  infer_dois_from_urls?: boolean;
 };

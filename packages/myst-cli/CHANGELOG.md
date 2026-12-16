@@ -1,5 +1,229 @@
 # myst-cli
 
+## 1.15.0
+
+### Minor Changes
+
+- 4d1e858: Add a `project.settings.parser.strikethrough` setting that parses `~~text~~` as strikethrough. It is off by default.
+- 30f0ea3: Add `paths` to `error_rules` to restrict a rule to files that match glob patterns. A rule can combine `paths` with `keys`. The `--debug` suppression hint now shows the file path.
+
+### Patch Changes
+
+- Updated dependencies [4d1e858]
+- Updated dependencies [53b8387]
+- Updated dependencies [30f0ea3]
+  - myst-frontmatter@1.13.0
+  - myst-to-tex@1.1.1
+  - myst-config@1.13.0
+  - myst-transforms@1.4.1
+  - myst-common@1.13.0
+  - myst-spec-ext@1.13.0
+  - tex-to-myst@1.1.1
+  - myst-parser@1.8.1
+  - myst-migrate@1.15.0
+
+## 1.14.0
+
+### Minor Changes
+
+- fe3a7d4: Upgrade to `unified@11`, `vfile@6`, `@types/mdast@4`, `@types/unist@3` and the current majors of the unist, mdast and hast utilities.
+  
+  Changes visible to users and plugin authors:
+  
+  - Cross-reference and caption text filled from templates is now a single text node in the site JSON (e.g. `"Figure 1:"` instead of `"Figure "`, `"1"` and `":"`). Rendered output is unchanged.
+  - TypeScript plugins and libraries now see the `unified@11` and `@types/unist@3` types. `utils.select` in the plugin API still returns `null` when nothing matches, but plugins calling `unist-util-select` directly now get `undefined`.
+  - `TransformSpec.plugin` is typed as a `GenericParent` transformer, which may be async. `MessageInfo.node` and `toText` accept any node, and `forcedRemove` is now exported from `myst-common`.
+  - `myst-to-html` exports `htmlToMdast` and `createMdastNode`, the HTML to mdast conversion shared with `myst-transforms`.
+
+### Patch Changes
+
+- 5a2b22e: Update eslint package metadata
+- e6da429: Download remote videos in figures and images.
+  When a remote image or video can't be downloaded, keep its original URL instead of writing `/undefined`.
+- 1c2c5a1: Set BASE_URL for the HTML renderer
+- Updated dependencies [fe3a7d4]
+- Updated dependencies [6767381]
+- Updated dependencies [5a2b22e]
+- Updated dependencies [fe3a7d4]
+  - myst-parser@1.8.0
+  - tex-to-myst@1.1.0
+  - citation-js-utils@1.2.12
+  - jtex@1.0.25
+  - myst-cli-utils@2.0.17
+  - myst-common@1.12.0
+  - myst-config@1.12.0
+  - myst-execute@0.6.0
+  - myst-ext-button@0.1.0
+  - myst-ext-card@1.0.12
+  - myst-ext-exercise@1.1.0
+  - myst-ext-grid@1.1.3
+  - myst-ext-icon@0.1.0
+  - myst-ext-proof@1.0.15
+  - myst-ext-reactive@1.0.11
+  - myst-ext-tabs@1.1.0
+  - myst-frontmatter@1.12.0
+  - myst-migrate@1.14.0
+  - myst-spec@0.0.7
+  - myst-spec-ext@1.12.0
+  - myst-templates@1.1.1
+  - myst-to-docx@1.1.0
+  - myst-to-jats@1.1.0
+  - myst-to-md@1.1.0
+  - myst-to-tex@1.1.0
+  - myst-to-typst@0.1.0
+  - myst-toc@0.2.1
+  - myst-transforms@1.4.0
+  - simple-validators@1.2.2
+
+## 1.13.0
+
+### Minor Changes
+
+- 097a21e: Add new hiddenPages temporary manifest field
+- 8055648: Add a `searchable` option to `file` and `pattern` TOC entries. Hidden pages are now left out of search unless they set `searchable: true`.
+
+### Patch Changes
+
+- c63e74a: Update packaging metadata
+- b131bc1: Return frozen store state from selectors instead of deep copies, and type it as read-only.
+- 5d87e8b: Only collect project exports when resolving a page's `downloads` if the page has `downloads`, avoiding quadratic memory use on large sites.
+- ee65152: Only build the project page manifest for the `toc` transform on pages that contain a `toc`, avoiding quadratic memory use on large sites.
+- ee65152: Return the cached project from `loadProjectFromDisk` without deep copying it, avoiding quadratic memory use on large sites.
+- Updated dependencies [c63e74a]
+- Updated dependencies [097a21e]
+- Updated dependencies [3cc7340]
+- Updated dependencies [50e8220]
+- Updated dependencies [8055648]
+  - citation-js-utils@1.2.11
+  - jtex@1.0.24
+  - myst-config@1.11.0
+  - myst-ext-card@1.0.11
+  - myst-common@1.11.0
+  - myst-transforms@1.3.53
+  - myst-toc@0.2.0
+  - myst-frontmatter@1.11.0
+  - myst-spec-ext@1.11.0
+  - myst-migrate@1.13.0
+
+## 1.12.0
+
+### Minor Changes
+
+- 966078f: support for 'multiple' site options, meaning scalar or array
+- e64d019: Allow `--execute-parallel` to be set on `myst start`, not just `myst build`
+
+### Patch Changes
+
+- d258a30: Add `key`s to "unexpected directive option" and "extra frontmatter key" warnings so they can be ignored selectively with `error_rules` (e.g. `code-cell.cell_style`, `jupytext.*`). Extra frontmatter keys now warn once per key.
+- 3b00993: Support more video formats
+- ab65f05: Update dependencies
+- Updated dependencies [d258a30]
+- Updated dependencies [59fb1f4]
+- Updated dependencies [5d08362]
+- Updated dependencies [966078f]
+- Updated dependencies [5c0347d]
+- Updated dependencies [47e2707]
+- Updated dependencies [c4b47b6]
+- Updated dependencies [138805c]
+  - myst-parser@1.7.5
+  - simple-validators@1.2.1
+  - myst-frontmatter@1.10.2
+  - myst-transforms@1.3.52
+  - jtex@1.0.23
+  - myst-templates@1.1.0
+  - citation-js-utils@1.2.10
+  - myst-ext-exercise@1.0.11
+  - myst-ext-reactive@1.0.10
+  - myst-ext-button@0.0.3
+  - myst-cli-utils@2.0.16
+  - myst-ext-proof@1.0.14
+  - myst-ext-card@1.0.10
+  - myst-ext-grid@1.1.2
+  - myst-ext-icon@0.0.4
+  - myst-ext-tabs@1.0.11
+  - myst-to-typst@0.0.40
+  - myst-migrate@1.12.0
+  - myst-to-docx@1.0.18
+  - myst-to-jats@1.0.37
+  - myst-common@1.10.2
+  - myst-config@1.10.2
+  - myst-to-tex@1.0.48
+  - myst-to-md@1.0.18
+  - myst-toc@0.1.5
+  - myst-spec-ext@1.10.2
+  - tex-to-myst@1.0.48
+
+## 1.11.0
+
+### Minor Changes
+
+- 7fda16f: Switch to ipynb build cache
+- 32abc84: Add HTML rendering pathway
+
+### Patch Changes
+
+- 0b0ba90: Support cell IDs from Jupyter Notebooks
+- 891bda7: effectively discard files matched by pattern if already mentioned
+- aba633a: Relax overaggressive DOI coercion
+- cf9086e: Add public.json file manifest
+- 4de8d72: Bump version for GitHub actions and node in GH pages publish action
+- 55d3c9a: Only include files in public manifest
+- 95aa76d: Update package metadata
+- bde9e9c: Bump @jupyterlite/services and fix types
+- Updated dependencies [71aec67]
+- Updated dependencies [7fda16f]
+- Updated dependencies [0b0ba90]
+- Updated dependencies [e8045bc]
+- Updated dependencies [aba633a]
+- Updated dependencies [d09d3e5]
+- Updated dependencies [41782d2]
+- Updated dependencies [d41a821]
+- Updated dependencies [a074c03]
+- Updated dependencies [029025f]
+- Updated dependencies [a540867]
+- Updated dependencies [3252535]
+- Updated dependencies [68ee310]
+- Updated dependencies [6bc2b49]
+- Updated dependencies [4f12f1b]
+- Updated dependencies [95aa76d]
+- Updated dependencies [12f4721]
+- Updated dependencies [bde9e9c]
+- Updated dependencies [4aaa784]
+- Updated dependencies [4aaa784]
+- Updated dependencies [403caed]
+  - myst-execute@0.5.0
+  - myst-common@1.10.1
+  - myst-spec@0.0.6
+  - myst-transforms@1.3.51
+  - myst-frontmatter@1.10.1
+  - myst-to-typst@0.0.39
+  - myst-cli-utils@2.0.15
+  - citation-js-utils@1.2.9
+  - myst-ext-exercise@1.0.10
+  - myst-ext-button@0.0.2
+  - myst-ext-proof@1.0.13
+  - myst-templates@1.0.28
+  - myst-ext-grid@1.1.1
+  - myst-ext-icon@0.0.3
+  - myst-ext-tabs@1.0.10
+  - myst-migrate@1.11.0
+  - myst-to-docx@1.0.17
+  - myst-to-jats@1.0.36
+  - myst-config@1.10.1
+  - myst-parser@1.7.4
+  - myst-to-tex@1.0.47
+  - tex-to-myst@1.0.47
+  - myst-to-md@1.0.17
+  - jtex@1.0.22
+  - myst-spec-ext@1.10.1
+
+## 1.10.1
+
+### Patch Changes
+
+- a64fee1: Revert stopping of thebe-copy for static build assets
+  - myst-migrate@1.10.1
+
 ## 1.10.0
 
 ### Minor Changes

@@ -1,9 +1,14 @@
 import type { Plugin } from 'unified';
 import type { Directive, Node, Role } from 'myst-spec';
 import type { VFile } from 'vfile';
-import type * as nbformat from '@jupyterlab/nbformat';
-import type { PartialJSONObject } from '@lumino/coreutils';
 import type { PageFrontmatter } from 'myst-frontmatter';
+
+declare module 'unified' {
+  interface CompileResultMap {
+    // MyST exporters return the VFile from their compilers, with output on `file.result`
+    VFile: VFile;
+  }
+}
 
 export type GenericNode<T extends Record<string, any> = Record<string, any>> = {
   type: string;
@@ -33,17 +38,17 @@ export enum NotebookCell {
 }
 
 export enum NotebookCellTags {
-  'removeStderr' = 'remove-stderr',
-  'removeStdout' = 'remove-stdout',
-  'hideCell' = 'hide-cell',
-  'hideInput' = 'hide-input',
-  'hideOutput' = 'hide-output',
-  'removeCell' = 'remove-cell',
-  'removeInput' = 'remove-input',
-  'removeOutput' = 'remove-output',
-  'scrollOutput' = 'scroll-output',
-  'skipExecution' = 'skip-execution',
-  'raisesException' = 'raises-exception',
+  removeStderr = 'remove-stderr',
+  removeStdout = 'remove-stdout',
+  hideCell = 'hide-cell',
+  hideInput = 'hide-input',
+  hideOutput = 'hide-output',
+  removeCell = 'remove-cell',
+  removeInput = 'remove-input',
+  removeOutput = 'remove-output',
+  scrollOutput = 'scroll-output',
+  skipExecution = 'skip-execution',
+  raisesException = 'raises-exception',
 }
 
 export type References = {
@@ -125,11 +130,8 @@ export type TransformSpec = {
   doc?: string;
   stage: 'document' | 'project';
   // context?: 'tex' | 'docx' | 'jats' | 'typst' | 'site';
-  plugin: Plugin<
-    [PluginOptions | undefined, PluginUtils],
-    GenericParent,
-    GenericParent | Promise<GenericParent>
-  >;
+  // Transformers may be async; unified 11 accepts a promise of the tree
+  plugin: Plugin<[PluginOptions | undefined, PluginUtils], GenericParent>;
 };
 
 /**
@@ -173,31 +175,6 @@ export enum AdmonitionKind {
   tip = 'tip',
   warning = 'warning',
 }
-
-export interface IExpressionOutput {
-  status: 'ok';
-  data: nbformat.IMimeBundle;
-  metadata: PartialJSONObject;
-}
-
-export interface IExpressionError {
-  status: 'error';
-  /**
-   * Exception name
-   */
-  ename: string;
-  /**
-   * Exception value
-   */
-  evalue: string;
-  /**
-   * Traceback
-   */
-  traceback: string[];
-}
-
-export type IExpressionResult = IExpressionError | IExpressionOutput;
-
 export type FrontmatterPart = { mdast: GenericParent; frontmatter?: PageFrontmatter };
 
 export type FrontmatterParts = Record<string, FrontmatterPart>;

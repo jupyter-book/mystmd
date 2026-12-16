@@ -1,5 +1,38 @@
 # mystmd
 
+## 1.15.0
+
+No changes in this release.
+
+## 1.14.0
+
+### Patch Changes
+
+- 5a2b22e: Update eslint package metadata
+
+## 1.13.0
+
+### Patch Changes
+
+- c63e74a: Update packaging metadata
+
+## 1.12.0
+
+### Patch Changes
+
+- 5d08362: Do not run npm link
+
+## 1.11.0
+
+### Patch Changes
+
+- 41782d2: `tex-to-typst` bumped to 0.0.21
+- 3252535: Allow `grid` directives to be used in `figure` directives
+- 95aa76d: Update package metadata
+- 659279c: Use NodeJS parallelism parallelism feature
+
+## 1.10.1
+
 ## 1.10.0
 
 ### Patch Changes

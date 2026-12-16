@@ -1,5 +1,5 @@
 import yaml from 'js-yaml';
-import { basename, extname, join } from 'node:path';
+import { basename, extname, join, relative } from 'node:path';
 import fs from 'fs-extra';
 import chalk from 'chalk';
 import { Inventory, Domains } from 'intersphinx';
@@ -31,6 +31,7 @@ import { filterPages, loadProjectFromDisk } from '../project/load.js';
 import { DEFAULT_INDEX_FILENAMES } from '../project/fromTOC.js';
 import type { LocalProject, LocalProjectPage } from '../project/types.js';
 import { castSession } from '../session/cache.js';
+import type { Immutable } from 'immer';
 import type { ISession } from '../session/types.js';
 import { selectors } from '../store/index.js';
 import { watch } from '../store/reducers.js';
@@ -49,9 +50,12 @@ import { finalizeMdast, postProcessMdast, transformMdast } from './mdast.js';
 import { toSectionedParts, buildHierarchy, sectionToHeadingLevel } from './search.js';
 import { SPEC_VERSION } from '../spec-version.js';
 import { cpus } from 'node:os';
+import { opendir } from 'node:fs/promises';
 
 const WEB_IMAGE_EXTENSIONS = [
   ImageExtensions.mp4,
+  ImageExtensions.webm,
+  ImageExtensions.avif,
   ImageExtensions.webp,
   ImageExtensions.svg,
   ImageExtensions.gif,
@@ -162,8 +166,26 @@ export async function writeMystXRefJson(session: ISession, states: ReferenceStat
   writeFileToFolder(filename, JSON.stringify(mystXRefs));
 }
 
+export async function writePublicJson(session: ISession) {
+  const paths = [];
+  const publicPath = session.publicPath();
+  const dir = await opendir(publicPath, { recursive: true });
+  for await (const path of dir) {
+    if (!path.isFile()) {
+      continue;
+    }
+    const subPath = relative(publicPath, join(path.parentPath, path.name));
+    paths.push(`/${subPath}`);
+  }
+
+  const filename = join(session.sitePath(), 'public.json');
+  writeFileToFolder(filename, JSON.stringify(paths));
+}
+
 export async function writeMystSearchJson(session: ISession, pages: LocalProjectPage[]) {
   const records = [...pages]
+    // Use `searchable` if set, otherwise leave out hidden pages
+    .filter((page) => page.searchable ?? !page.hidden)
     // Ensure deterministic ordering
     .sort((left, right) => {
       if (left.file < right.file) {
@@ -232,7 +254,7 @@ export async function writeMystSearchJson(session: ISession, pages: LocalProject
 export async function writeObjectsInv(
   session: ISession,
   states: ReferenceState[],
-  siteConfig: SiteConfig,
+  siteConfig: Immutable<SiteConfig>,
 ) {
   const inv = new Inventory({
     project: siteConfig?.title,
@@ -530,7 +552,7 @@ export async function processProject(
   session: ISession,
   siteProject: Partial<SiteProject>,
   opts?: ProcessProjectOptions,
-): Promise<LocalProject> {
+): Promise<Immutable<LocalProject>> {
   const toc = tic();
   const { log } = session;
   const {
@@ -741,6 +763,7 @@ export async function processSite(session: ISession, opts?: ProcessSiteOptions):
     await writeMystXRefJson(session, states);
     // Search does not include parts
     await writeMystSearchJson(session, allPages);
+    await writePublicJson(session);
   }
   return true;
 }

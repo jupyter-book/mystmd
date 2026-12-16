@@ -1,6 +1,6 @@
 {
   "name": "myst-ext-button",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "sideEffects": false,
   "license": "MIT",
   "description": "MyST extension for button role",
@@ -21,10 +21,9 @@
   },
   "scripts": {
     "clean": "rimraf dist",
-    "lint": "eslint \"src/**/!(*.spec).ts\" -c ./.eslintrc.cjs",
-    "lint:format": "npx prettier --check \"src/**/*.ts\"",
-    "test": "bun test",
-    "test:watch": "bun test --watch",
+    "lint": "eslint \"src/**/!(*.spec).ts\" -c ./eslint.config.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest watch",
     "build:esm": "tsc",
     "build": "npm-run-all -l clean -p build:esm"
   },
@@ -32,10 +31,13 @@
     "url": "https://github.com/jupyter-book/mystmd/issues"
   },
   "dependencies": {
-    "myst-common": "^1.7.8",
-    "myst-spec-ext": "^1.7.8"
+    "myst-common": "^1.12.0",
+    "myst-spec-ext": "^1.12.0"
   },
   "devDependencies": {
-    "myst-parser": "^1.5.11"
+    "@repo/eslint-config": "workspace:*",
+    "eslint": "^10.14.0",
+    "myst-parser": "^1.8.0",
+    "vfile": "^6.0.3"
   }
 }

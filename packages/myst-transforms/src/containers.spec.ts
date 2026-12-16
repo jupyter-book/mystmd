@@ -12,8 +12,24 @@ function image(placeholder = false) {
   return u('image', { url: 'my-image.png', placeholder });
 }
 
+function outputs() {
+  // Assume that the contents of the output have been rendered!
+  return u('outputs', [u('output', [image()])]);
+}
+
 function anywidget() {
   return u('anywidget', { esm: './widget.mjs', id: 'w1', model: {} });
+}
+
+function gridItem(children: GenericNode[] = [u('paragraph', [u('text', 'item')])]) {
+  return u('grid-item', children);
+}
+
+function grid() {
+  return u('grid', {
+    columns: [1, 2, 2, 2],
+    children: [gridItem(), gridItem(), gridItem()],
+  });
 }
 
 function container(children: GenericNode[], kind = 'figure'): GenericParent {
@@ -43,6 +59,20 @@ describe('Test containerChildrenTransform', () => {
     const file = new VFile();
     containerChildrenTransform(mdast, file);
     expect(mdast).toEqual(rootContainer([anywidget(), caption()]));
+    expect(file.messages.filter((m) => m.fatal)).toHaveLength(0);
+  });
+  test('figure with outputs and caption is unchanged', async () => {
+    const mdast = rootContainer([outputs(), caption()]);
+    const file = new VFile();
+    containerChildrenTransform(mdast, file);
+    expect(mdast).toEqual(rootContainer([outputs(), caption()]));
+    expect(file.messages.filter((m) => m.fatal)).toHaveLength(0);
+  });
+  test('figure with grid and caption is unchanged', async () => {
+    const mdast = rootContainer([grid(), caption()]);
+    const file = new VFile();
+    containerChildrenTransform(mdast, file);
+    expect(mdast).toEqual(rootContainer([grid(), caption()]));
     expect(file.messages.filter((m) => m.fatal)).toHaveLength(0);
   });
   test('figure with caption and one image is reordered', async () => {

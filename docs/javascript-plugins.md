@@ -5,6 +5,7 @@ description: Plugins implemented in JavaScript are easily used across different 
 
 JavaScript plugins are native MyST plugins, which are loaded as modules into the MyST engine. Transforms defined in these modules have access to helpful AST manipulation routines made available by MyST. Edits to JavaScript plugins have no effect during execution of a MyST build, instead the build must be restarted.
 
+(defining-a-new-directive)=
 ## Defining a new directive
 
 To create a plugin, you will need a single JavaScript file[^esm] that exports one or more of the objects above. For example, a simple directive that pulls a random image from [Unsplash](https://picsum.photos/) can be created with a single file that exports an `picsum` directive.
@@ -48,7 +49,7 @@ You can now use the directive, for example:
 
 If you change the source code you will have to stop and re-start the server to see the results.
 
-The types are defined in `myst-common` ([npm](https://www.npmjs.com/package/myst-common), [github](https://github.com/jupyter-book/mystmd/tree/main/packages/myst-common)) with the [`DirectiveSpec`](https://github.com/jupyter-book/mystmd/blob/9965925030c3fab6f34c20d11eeee7ffdafa73df/packages/myst-common/src/types.ts#L68-L77) and [`RoleSpec`](https://github.com/jupyter-book/mystmd/blob/9965925030c3fab6f34c20d11eeee7ffdafa73df/packages/myst-common/src/types.ts#L79-L85) being the main types to implement.
+Every field a directive or role can define is listed in [](./plugins-reference.md).
 
 ## Implementing a custom transform
 
@@ -69,6 +70,7 @@ project:
 ```
 
 then start or build your document using `myst start` or `myst build`, and you will see that the plugin is loaded.
+The `stage` field and the arguments a transform receives are described in [](#plugins:transform-spec).
 
 ```text
 myst start
@@ -84,6 +86,12 @@ I am **special bold text**, whilst I am **normal bold text**
 ```
 
 I am **special bold text**, whilst I am **normal bold text**
+
+(plugins:multi-page)=
+:::{seealso} Aggregate information across multiple pages
+A transform runs on one page at a time, but a plugin can still collect information from every page in a project and render it in one place - for example, for a site-wide glossary or a list of figures.
+See the [multi-page plugin demo](https://github.com/myst-contrib/plugin-multi-page-demo) for a working example and a walk-through of the pattern.
+:::
 
 ## Examples of plugins
 

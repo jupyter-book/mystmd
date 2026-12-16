@@ -21,6 +21,18 @@ export function writeFileToFolder(
   fs.writeFileSync(filename, data, opts);
 }
 
+/* Replacement for path.parse that handles multi-extensions, like .tar.gz */
+/* Could make this more complex and filter edge cases like report.2026.final.pdf */
+export function parseMultiExt(filepath: string) {
+  const parsed = path.parse(filepath);
+  // Everything from the first dot on is the extension; a leading dot is
+  // part of the name, so `.bashrc` has no extension.
+  const dot = parsed.base.indexOf('.', parsed.base.startsWith('.') ? 1 : 0);
+  const ext = dot === -1 ? '' : parsed.base.slice(dot);
+
+  return { ...parsed, ext, name: parsed.base.slice(0, parsed.base.length - ext.length) };
+}
+
 /**
  * Copy an existing file to writeFolder and name it based on hashed filename
  *
@@ -32,7 +44,7 @@ export function hashAndCopyStaticFile(
   writeFolder: string,
   errorLogFn?: (m: string) => void,
 ) {
-  const { name, ext } = path.parse(file);
+  const { name, ext } = parseMultiExt(file);
   const fd = fs.openSync(file, 'r');
   const { mtime, size } = fs.fstatSync(fd);
   fs.closeSync(fd);
@@ -48,7 +60,11 @@ export function hashAndCopyStaticFile(
       session.log.debug(`File successfully copied: ${file}`);
     } catch {
       const message = `Error copying file to ${writeFolder}`;
-      errorLogFn ? errorLogFn(message) : session.log.error(message);
+      if (errorLogFn) {
+        errorLogFn(message);
+      } else {
+        session.log.error(message);
+      }
       return undefined;
     }
   }
@@ -70,7 +86,11 @@ export function copyFileMaintainPath(
   // File must be inside "from" folder
   if (!path.resolve(file).startsWith(path.resolve(from))) {
     const message = `Cannot include files outside of 'from' directory: ${file}\n\n`;
-    errorLogFn ? errorLogFn(message) : session.log.error(message);
+    if (errorLogFn) {
+      errorLogFn(message);
+    } else {
+      session.log.error(message);
+    }
     return undefined;
   }
   const destination = path.resolve(to, path.relative(from, file));
@@ -82,7 +102,11 @@ export function copyFileMaintainPath(
     return destination;
   } catch {
     const message = `Error copying file to: ${to}`;
-    errorLogFn ? errorLogFn(message) : session.log.error(message);
+    if (errorLogFn) {
+      errorLogFn(message);
+    } else {
+      session.log.error(message);
+    }
     return undefined;
   }
 }
@@ -101,7 +125,11 @@ export function copyFileToFolder(
   const destination = path.join(to, path.basename(file));
   if (fs.existsSync(destination)) {
     const message = `File already exists with name: ${path.basename(file)}`;
-    errorLogFn ? errorLogFn(message) : session.log.error(message);
+    if (errorLogFn) {
+      errorLogFn(message);
+    } else {
+      session.log.error(message);
+    }
   }
   const destinationFolder = path.dirname(destination);
   try {
@@ -111,7 +139,11 @@ export function copyFileToFolder(
     return destination;
   } catch {
     const message = `Error copying file to: ${to}`;
-    errorLogFn ? errorLogFn(message) : session.log.error(message);
+    if (errorLogFn) {
+      errorLogFn(message);
+    } else {
+      session.log.error(message);
+    }
     return undefined;
   }
 }
