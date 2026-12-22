@@ -34,13 +34,13 @@ jobs:
         run: bun run test
       - name: Version bump and create pull request OR publish to npm
         id: changesets
-        uses: changesets/action@v1
+        uses: changesets/action@v2
         with:
-          version: bun run version
-          publish: bun run publish:ci
-          commit: 🚀 Release
-          title: 🚀 Release
-          createGithubReleases: false
+          version-script: bun run version
+          publish-script: bun run publish:ci
+          commit-message: 🚀 Release
+          pr-title: 🚀 Release
+          create-github-releases: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Build Python package
@@ -107,4 +107,15 @@ jobs:
     uses: ./.github/workflows/publish-github-release.yml
     with:
       tag_name: ${{ needs.get-tag.outputs.tag_name }}
+    secrets: inherit
+
+  # Update our documentation if we've successfully released
+  deploy-docs:
+    name: Deploy Documentation
+    needs:
+      - release-npm
+    if: ${{ always() && needs.release-npm.result == 'success' }}
+    uses: ./.github/workflows/docs.yml
+    with:
+      published: ${{ needs.release-npm.outputs.published == 'true' }}
     secrets: inherit

@@ -1,5 +1,26 @@
 # myst-ext-grid
 
+## 1.1.3
+
+### Patch Changes
+
+- 5a2b22e: Update eslint package metadata
+- Updated dependencies [5a2b22e]
+- Updated dependencies [fe3a7d4]
+  - myst-common@1.12.0
+  - myst-directives@1.8.0
+
+## 1.1.2
+
+### Patch Changes
+
+- 5c0347d: Use vitest for the test runner
+- 138805c: Fix test invocation
+- Updated dependencies [5c0347d]
+- Updated dependencies [138805c]
+  - myst-directives@1.7.5
+  - myst-common@1.10.2
+
 ## 1.1.1
 
 ### Patch Changes
