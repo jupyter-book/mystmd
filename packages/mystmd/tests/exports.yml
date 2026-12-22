@@ -605,7 +605,7 @@ cases:
         content: extend-part-plugin/outputs/config.json
   - title: Numbered heading cross references resolve in single article exports
     cwd: numbered-heading-xref
-    command: myst build --tex
+    args: build --tex
     outputs:
       - path: numbered-heading-xref/_build/out.tex
         content: outputs/numbered-heading-xref.tex

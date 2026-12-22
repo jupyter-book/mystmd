@@ -178,7 +178,7 @@ export async function transformMdast(
   if (offset) setTitleOffset(frontmatter, offset);
   await addEditUrl(session, frontmatter, file);
   // Depth of the first content heading; single-article exports start at depth 1
-  const firstDepth = Math.max(1, (titleDepth ?? 1) + (frontmatter.content_includes_title ? 0 : 1));
+  const firstDepth = (titleDepth ?? 1) + (frontmatter.content_includes_title ? 0 : 1);
   const references: References = {
     cite: { order: [], data: {} },
   };
