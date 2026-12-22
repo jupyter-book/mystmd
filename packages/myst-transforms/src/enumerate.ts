@@ -367,6 +367,8 @@ export class ReferenceState implements IReferenceStateResolver {
       identifiers?: string[];
       vfile: VFile;
       hidden?: boolean;
+      /** Depth of the first content heading; defaults to 2, below the page title */
+      firstDepth?: number;
     },
   ) {
     this.numbering = fillNumbering(opts?.frontmatter?.numbering, DEFAULT_NUMBERING);
@@ -387,6 +389,8 @@ export class ReferenceState implements IReferenceStateResolver {
         this.numbering.title?.enumerator ?? this.numbering.enumerator?.enumerator,
       );
     }
+    // Headings in single article exports start at depth 1
+    this.offset += 2 - (opts?.firstDepth ?? 2);
     this.identifiers = opts?.identifiers ?? [];
     this.targets = {};
     this.vfile = opts?.vfile ?? new VFile();
@@ -557,7 +561,7 @@ export function addChildrenFromTargetNode(
   const kind = kindFromNode(targetNode);
   const noNodeChildren = !node.children?.length;
   if (kind === TargetKind.heading) {
-    const numberHeading = shouldEnumerateNode(targetNode, TargetKind.heading, numbering);
+    const numberHeading = shouldEnumerateNode(targetNode, TargetKind.heading, numbering, offset);
     const template = getReferenceTemplate(
       { node: targetNode, kind },
       numbering,
