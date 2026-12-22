@@ -605,7 +605,7 @@ cases:
         content: extend-part-plugin/outputs/config.json
   - title: Part headings match article headings in tex export
     cwd: part-headings
-    command: myst build --tex --ci
+    args: build --tex --ci
     outputs:
       - path: part-headings/_build/out.tex
         content: outputs/part-headings.tex
