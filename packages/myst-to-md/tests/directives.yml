@@ -924,9 +924,11 @@ cases:
         - type: iframe
           src: https://example.com
           width: 10%
+          height: 600px
     markdown: |-
       ```{iframe} https://example.com
       :width: 10%
+      :height: 600px
       ```
   - title: aside
     mdast:

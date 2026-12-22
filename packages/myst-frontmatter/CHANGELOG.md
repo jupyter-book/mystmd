@@ -1,5 +1,38 @@
 # myst-frontmatter
 
+## 1.13.0
+
+### Minor Changes
+
+- 4d1e858: Add a `project.settings.parser.strikethrough` setting that parses `~~text~~` as strikethrough. It is off by default.
+
+## 1.12.0
+
+### Patch Changes
+
+- 5a2b22e: Update eslint package metadata
+- Updated dependencies [5a2b22e]
+  - myst-toc@0.2.1
+  - simple-validators@1.2.2
+
+## 1.11.0
+
+### Patch Changes
+
+- Updated dependencies [8055648]
+  - myst-toc@0.2.0
+
+## 1.10.2
+
+### Patch Changes
+
+- d258a30: Add `key`s to "unexpected directive option" and "extra frontmatter key" warnings so they can be ignored selectively with `error_rules` (e.g. `code-cell.cell_style`, `jupytext.*`). Extra frontmatter keys now warn once per key.
+- Updated dependencies [d258a30]
+- Updated dependencies [5c0347d]
+- Updated dependencies [138805c]
+  - simple-validators@1.2.1
+  - myst-toc@0.1.5
+
 ## 1.10.1
 
 ### Patch Changes
