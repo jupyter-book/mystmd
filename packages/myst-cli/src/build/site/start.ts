@@ -316,7 +316,8 @@ export function startInteractiveShortcuts(
     '  r  Reprocess the project and reload browsers',
     '  l  reLoad connected browsers (no rebuild)',
     '  h  show this Help',
-    '  q  quit',
+    '  q  quit (Ctrl-C also works)',
+    '  Ctrl-Z  suspend (resume with fg)',
     '',
   ].join('\n');
   const reprocess = () => {
@@ -328,6 +329,8 @@ export function startInteractiveShortcuts(
     if (key === '\u0003' || key === 'q') {
       stop();
       process.kill(process.pid, 'SIGINT');
+    } else if (key === '\u001a') {
+      suspend();
     } else if (key === 'u') {
       session.log.info(`\n${urls()}\n`);
     } else if (key === 'l') {
@@ -338,6 +341,17 @@ export function startInteractiveShortcuts(
     } else if (key === 'h' || key === '?') {
       session.log.info(help);
     }
+  };
+  // In raw mode Ctrl-Z arrives as a plain byte rather than SIGTSTP, so emulate the
+  // default behaviour: restore the terminal, stop the whole process group (including the
+  // app server), and re-enter raw mode when the shell resumes us with SIGCONT.
+  const suspend = () => {
+    input.setRawMode(false);
+    process.once('SIGCONT', () => {
+      input.setRawMode(true);
+      input.resume();
+    });
+    process.kill(0, 'SIGTSTP');
   };
   const stop = () => {
     input.off('data', onData);
