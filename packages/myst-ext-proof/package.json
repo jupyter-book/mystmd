@@ -1,6 +1,6 @@
 {
   "name": "myst-ext-proof",
-  "version": "1.0.13",
+  "version": "1.0.15",
   "sideEffects": false,
   "license": "MIT",
   "description": "MyST extension for proofs",
@@ -21,10 +21,9 @@
   },
   "scripts": {
     "clean": "rimraf dist",
-    "lint": "eslint \"src/**/!(*.spec).ts\" -c ./.eslintrc.cjs",
-    "lint:format": "npx prettier --check \"src/**/*.ts\"",
-    "test": "bun test",
-    "test:watch": "bun test --watch",
+    "lint": "eslint \"src/**/!(*.spec).ts\" -c ./eslint.config.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest watch",
     "build:esm": "tsc",
     "build": "npm-run-all -l clean -p build:esm"
   },
@@ -32,11 +31,13 @@
     "url": "https://github.com/jupyter-book/mystmd/issues"
   },
   "dependencies": {
-    "myst-spec": "^0.0.6",
-    "myst-common": "^1.10.1",
-    "myst-directives": "^1.7.4"
+    "myst-spec": "^0.0.7",
+    "myst-common": "^1.12.0",
+    "myst-directives": "^1.8.0"
   },
   "devDependencies": {
-    "myst-parser": "^1.7.4"
+    "@repo/eslint-config": "workspace:*",
+    "eslint": "^10.14.0",
+    "myst-parser": "^1.8.0"
   }
 }
