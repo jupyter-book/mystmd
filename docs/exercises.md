@@ -235,7 +235,7 @@ to include in an exercise or solution admonition.
 
 and maybe you wish to add a figure
 
-```{figure} https://github.com/rowanc1/pics/blob/main/sunset.png
+```{figure} ./images/sunset.jpg
 
 ```
 
@@ -258,7 +258,7 @@ and maybe you wish to add a figure
 
 and maybe you wish to add a figure
 
-```{figure} https://github.com/rowanc1/pics/blob/main/beach.png
+```{figure} https://github.com/rowanc1/pics/blob/main/sunset.png
 
 ```
 

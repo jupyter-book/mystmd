@@ -175,6 +175,5 @@ site:
     style: public/style.css
     analytics_plausible: jupyterbook.org
   parts:
-    # This just tests this locally, it shouldn't be in the mystmd.org/guide site
-    # Note the CSS won't work because we aren't pulling it in
-    footer: https://github.com/jupyter-book/jupyterbook.org/raw/refs/heads/main/docs/_site/footer.md
+    # Use built-in MyST directives so the footer works without additional plugins.
+    footer: footer.md
