@@ -89,7 +89,7 @@ project:
   - a list of author objects or string ids, see [](#other-contributors)
   - page can override project
 * - `affiliations`
-  - a list of affiliation objects, see [](#affiliations)
+  - a list of affiliation objects, see [](#frontmatter:affiliations)
   - page can override project
 * - `doi`
   - a valid DOI, either URL or id
@@ -571,7 +571,7 @@ It may be as simple as a single funding statement:
 funding: This work was supported by University.
 ```
 
-Funding may also specify award id, name, sources ([affiliation object or reference](#affiliations)), investigators ([contributor objects or references](#other-contributors)), and recipients ([contributor objects or references](#other-contributors)).
+Funding may also specify award id, name, sources ([affiliation object or reference](#frontmatter:affiliations)), investigators ([contributor objects or references](#other-contributors)), and recipients ([contributor objects or references](#other-contributors)).
 
 ```yaml
 authors:
