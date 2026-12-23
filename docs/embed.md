@@ -19,7 +19,7 @@ Here's a cool figure.
 :::
 ```
 
-:::{figure} https://github.com/rowanc1/pics/blob/main/mountains.png
+:::{figure} ./images/mountains.jpg
 :label: myLabel
 Here's a cool figure.
 :::
@@ -84,7 +84,7 @@ For example, we'll define an image with a label below:
 ```
 
 (nice-sunset)=
-![](https://github.com/rowanc1/pics/blob/main/sunset.png)
+![](./images/sunset.jpg)
 
 And embed it into a figure next with a new `label`:
 

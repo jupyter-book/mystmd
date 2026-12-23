@@ -10,7 +10,7 @@ Where supported, MyST will attempt to display an {myst:directive}`aside` _as clo
 ```{aside} Margin Content
 Here’s some margin content! It was created by using the {myst:directive}`margin` directive in a Markdown, we can include images:
 
-![](https://github.com/rowanc1/pics/blob/main/sunset.png)
+![](./images/sunset.jpg)
 
 or any other sort of content!
 ```
