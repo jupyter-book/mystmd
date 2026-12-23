@@ -115,7 +115,8 @@ export class Session implements ISession {
     console.debug(`building myst-cli session with API URL: ${this.API_URL}`);
     this.configFiles = (opts.configFiles ? opts.configFiles : CONFIG_FILES).slice();
     this.$logger = opts.logger ?? chalkLogger(LogLevel.info, process.cwd());
-    this.doiLimiter = opts.doiLimiter ?? pLimit(3);
+    // Crossref, which serves most DOI metadata, allows one concurrent request (x-concurrency-limit)
+    this.doiLimiter = opts.doiLimiter ?? pLimit(1);
     this.executionSemaphore =
       opts.executionSemaphore ?? new Semaphore(Math.max(1, cpus().length - 1));
     const proxyUrl = process.env.HTTPS_PROXY;

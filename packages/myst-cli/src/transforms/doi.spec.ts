@@ -49,29 +49,33 @@ const BARTELS_1997_CSL_JSON = [
     volume: '18',
   },
 ];
+
+// Live requests can spend up to 30 seconds waiting to retry, plus network time.
+const liveDoi = { timeout: 45_000 };
+
 describe.each([
   { resolver: resolveDOIAsBibTeX, name: 'BibTeX' },
   { resolver: resolveDOIAsCSLJSON, name: 'CSL-JSON' },
 ])('DOI Resolvers for $name', ({ resolver, name }) => {
-  it('short DOI resolves', async () => {
+  it('short DOI resolves', liveDoi, async () => {
     const data = await resolver(new Session(), 'https://doi.org/cr3qwn');
     expect(data).toMatchObject(PRIESTLEY_1972_CSL_JSON);
   });
-  it('url encoded DOI resolves', async () => {
+  it('url encoded DOI resolves', liveDoi, async () => {
     const data = await resolver(
       new Session(),
       'https://doi.org/10.1175%2F1520-0493%281972%29100%3C0081%3AOTAOSH%3E2.3.CO%3B2',
     );
     expect(data).toMatchObject(PRIESTLEY_1972_CSL_JSON);
   });
-  it('markdown link with strange characters resolves', async () => {
+  it('markdown link with strange characters resolves', liveDoi, async () => {
     const data = await resolver(
       new Session(),
       'https://doi.org/10.1175/1520-0493(1972)100<0081:OTAOSH>2.3.CO;2',
     );
     expect(data).toMatchObject(PRIESTLEY_1972_CSL_JSON);
   });
-  it('markdown link with strange characters resolves', async () => {
+  it('markdown link with strange characters resolves', liveDoi, async () => {
     const data = await resolver(
       new Session(),
       'https://doi.org/10.1002/(SICI)1096-987X(199709)18:12%3C1450::AID-JCC3%3E3.0.CO;2-I',
