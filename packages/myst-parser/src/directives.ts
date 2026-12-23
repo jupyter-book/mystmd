@@ -5,7 +5,10 @@ import type {
   DirectiveContext,
   GenericParent,
 } from 'myst-common';
-import { RuleId, fileError, fileWarn } from 'myst-common';
+import { ParseTypesEnum, RuleId, fileError, fileWarn } from 'myst-common';
+import type MarkdownIt from 'markdown-it';
+import type StateCore from 'markdown-it/lib/rules_core/state_core.js';
+import type Token from 'markdown-it/lib/token.js';
 import { selectAll } from 'unist-util-select';
 import type { VFile } from 'vfile';
 import { contentFromNode, markChildrenAsProcessed } from './utils.js';
@@ -16,6 +19,56 @@ type MystDirectiveNode = GenericNode & {
   name: string;
   processed?: false;
 };
+/**
+ * Drop the parsed content of directives that take their body as a raw value, e.g. `code` or `myst`
+ *
+ * The tokenizer does not know about directive specs, so it parses the body of every directive.
+ * This must run before footnotes are collected; otherwise footnotes defined in a raw body are
+ * added to the page, where they can replace a footnote with the same label.
+ */
+export function rawDirectiveBodyPlugin(md: MarkdownIt, specs: DirectiveSpec[]) {
+  const rawNames = new Map<string, boolean>();
+  specs.forEach(({ name, alias, body }) => {
+    const isRaw = !!body && body.type !== 'myst' && body.type !== ParseTypesEnum.parsed;
+    [name, ...(typeof alias === 'string' ? [alias] : (alias ?? []))].forEach((key) => {
+      // The first directive registered with a name is the one that is applied
+      if (!rawNames.has(key)) rawNames.set(key, isRaw);
+    });
+  });
+  md.core.ruler.after('run_directives', 'raw_directive_bodies', (state: StateCore) => {
+    const openDirectives: boolean[] = [];
+    const rawLabels = new Set<string>();
+    let rawDepth = 0;
+    state.tokens = state.tokens.filter((token: Token) => {
+      if (rawDepth > 0) {
+        if (token.type === 'footnote_reference_open') rawLabels.add(`:${token.meta.label}`);
+        if (token.type === 'directive_body_open') rawDepth += 1;
+        if (token.type === 'directive_body_close') rawDepth -= 1;
+        return rawDepth === 0;
+      }
+      if (token.type === 'parsed_directive_open') {
+        openDirectives.push(rawNames.get(token.info) ?? false);
+      } else if (token.type === 'parsed_directive_close') {
+        openDirectives.pop();
+      } else if (token.type === 'directive_body_open' && openDirectives.at(-1)) {
+        rawDepth = 1;
+      }
+      return true;
+    });
+    // Inline role parses share the page's refs. Only forget definitions we removed.
+    const refs = state.env.footnotes?.refs;
+    if (!refs || !rawLabels.size) return;
+    const labels = new Set(
+      state.tokens
+        .filter(({ type }) => type === 'footnote_reference_open')
+        .map(({ meta }) => `:${meta.label}`),
+    );
+    rawLabels.forEach((key) => {
+      if (!labels.has(key)) delete refs[key];
+    });
+  });
+}
+
 /**
  * Apply directive `run()` methods to build directive ASTs.
  *
