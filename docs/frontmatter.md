@@ -361,6 +361,8 @@ Contributors and affiliations can also have social links and URLs.
   - a GitHub username (`@user` or `user`), repository (`ORG/REPO`) or organization URL (`https://github.com/orgs/ORG`)
 ```
 
+(frontmatter:affiliations)=
+
 ### Affiliations
 
 Below are all the possible fields for frontmatter affiliations.

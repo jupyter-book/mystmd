@@ -159,7 +159,7 @@ project:
 ```
 
 :::{note} Landing page title
-The landing page inherits its TOC title from `title` field of [the project formatter](frontmatter.md#available-frontmatter-fields), if it is defined.
+The landing page inherits its TOC title from `title` field of [the project formatter](frontmatter.md#all-available-frontmatter-fields), if it is defined.
 Otherwise it will be the title or the top heading of the page.
 :::
 
@@ -348,6 +348,39 @@ To compute a page's slug, MyST uses the filename and takes these steps:
 See [some slug examples below](#toc-slugs).
 
 If there are duplicates, these will be enumerated with a trailing number (e.g. `readme-1`).
+
+The following examples show how filenames are converted to slugs:
+
+:::{list-table}
+:header-rows: 1
+:align: center
+:label: toc-slugs
+
+* - file path
+  - slug
+* - `simple-page.md`
+  - `simple-page`
+* - `multiple---dashes.md`
+  - `multiple-dashes`
+* - `12-01-remove_digits.md`
+  - `remove-digits`
+* - `approx-π-suite.md`
+  - `approx-suite`
+* - `notes-élémentaires.md`
+  - `notes-l-mentaires`
+* - `2025_12_01-dates.md`
+  - `2025-12-01-dates`
+* - `2025_12_01.md`
+  - `2025-12-01`
+* - `2025_12.md`
+  - `2025-12`
+* - `2025-12-01-minutes.md`
+  - `2025-12-01-minutes`
+* - `2025.md`
+  - `2025`
+* - `01.md`
+  - `01`
+:::
 
 ### Preserve folders in URLs
 

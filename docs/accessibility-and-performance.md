@@ -100,7 +100,7 @@ Performance of a deployed site depends on the infrastructure that serves it. See
 [Lighthouse](https://github.com/GoogleChrome/lighthouse) is a Chrome tool that measures performance, accessibility, and search-engine readiness. It flags asset, image, and crawler issues that affect both real-world load times and search rankings.
 
 ```{figure} ./images/lighthouse-2022_09_15.png
-:label: lighthouse
+:label: fig-lighthouse
 A 2022 Lighthouse run on a deployed MyST site using Curvenote's global CDN.
 ```
 
