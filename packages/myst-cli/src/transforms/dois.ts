@@ -12,9 +12,34 @@ import type { SingleCitationRenderer } from './types.js';
 import type { VFile } from 'vfile';
 import type { ISession } from '../session/types.js';
 import { loadFromCache, writeToCache } from '../session/cache.js';
+import type { BackoffBudget, FetchFailure } from '../utils/fetchWithBackoff.js';
+import { createBackoffBudget, fetchWithBackoff } from '../utils/fetchWithBackoff.js';
 
 const CSL_JSON_MIMETYPE = 'application/vnd.citationstyles.csl+json';
 const BIBTEX_MIMETYPE = 'application/x-bibtex';
+
+/** Called if a request is still failing for a temporary reason, e.g. rate limiting, after retries */
+type OnFetchFailure = (failure: FetchFailure) => void;
+
+// Keyed on the limiter, as that is shared between a session and its clones
+const backoffBudgets = new WeakMap<ISession['doiLimiter'], BackoffBudget>();
+
+async function fetchFromDoiOrg(
+  session: ISession,
+  url: string,
+  accept?: string,
+  onFailure?: OnFetchFailure,
+) {
+  let budget = backoffBudgets.get(session.doiLimiter);
+  if (!budget) {
+    budget = createBackoffBudget();
+    backoffBudgets.set(session.doiLimiter, budget);
+  }
+  const options = accept ? { headers: { Accept: accept } } : undefined;
+  const { response, failure } = await fetchWithBackoff(session, url, options, budget);
+  if (failure) onFailure?.(failure);
+  return response;
+}
 
 /**
  * Build a filename for the cache-file for the given DOI
@@ -35,20 +60,15 @@ function doiResolvesCacheFilename(normalizedDoi: string) {
  *
  * @param session - CLI session
  * @param url - doi.org DOI URL
+ * @param onFailure - called if the request is still failing for a temporary reason after retries
  */
 export async function resolveDOIAsBibTeX(
   session: ISession,
   url: string,
+  onFailure?: OnFetchFailure,
 ): Promise<CSL[] | undefined> {
   session.log.debug('Fetching DOI BibTeX from doi.org');
-  const response = await session
-    .fetch(url, {
-      headers: [['Accept', BIBTEX_MIMETYPE]],
-    })
-    .catch(() => {
-      session.log.debug(`Request to ${url} failed.`);
-      return undefined;
-    });
+  const response = await fetchFromDoiOrg(session, url, BIBTEX_MIMETYPE, onFailure);
   if (!response || !response.ok) {
     session.log.debug(`doi.org fetch failed for ${url}`);
     return undefined;
@@ -62,21 +82,16 @@ export async function resolveDOIAsBibTeX(
  *
  * @param session - CLI session
  * @param url - doi.org DOI URL
+ * @param onFailure - called if the request is still failing for a temporary reason after retries
  */
 
 export async function resolveDOIAsCSLJSON(
   session: ISession,
   url: string,
+  onFailure?: OnFetchFailure,
 ): Promise<CSL[] | undefined> {
   session.log.debug('Fetching DOI CSL JSON from doi.org');
-  const response = await session
-    .fetch(url, {
-      headers: [['Accept', CSL_JSON_MIMETYPE]],
-    })
-    .catch(() => {
-      session.log.debug(`Request to ${url} failed.`);
-      return undefined;
-    });
+  const response = await fetchFromDoiOrg(session, url, CSL_JSON_MIMETYPE, onFailure);
   if (!response || !response.ok) {
     session.log.debug(`doi.org fetch failed for ${url}`);
     return undefined;
@@ -91,12 +106,12 @@ export async function resolveDOIAsCSLJSON(
  *
  * @param session - CLI session
  * @param doiString - DOI
- * @param vfile
- * @param node
+ * @param onFailure - called if there is no data because of a temporary failure
  */
 export async function resolveDoiOrg(
   session: ISession,
   doiString: string,
+  onFailure?: OnFetchFailure,
 ): Promise<CSL[] | undefined> {
   const normalizedDoi = doi.normalize(doiString);
   const url = doi.buildUrl(doiString); // This must be based on the incoming string, not the normalizedDoi. (e.g. short DOIs)
@@ -112,8 +127,12 @@ export async function resolveDoiOrg(
   const toc = tic();
 
   let data: CSL[] | undefined;
+  let failure: FetchFailure | undefined;
+  const setFailure = (value: FetchFailure) => {
+    failure = value;
+  };
   try {
-    data = await resolveDOIAsBibTeX(session, url);
+    data = await resolveDOIAsBibTeX(session, url, setFailure);
     if (data) {
       session.log.debug(toc(`Fetched reference BibTeX for doi:${normalizedDoi} in %s`));
     } else {
@@ -126,9 +145,11 @@ export async function resolveDoiOrg(
       `BibTeX from doi.org was malformed for doi:${normalizedDoi}, trying CSL-JSON`,
     );
   }
-  if (!data) {
+  // A server error can be format-specific. Do not bypass Retry-After by switching formats.
+  if (!data && (!failure || (failure.kind === 'server' && !failure.retryAfterMs))) {
+    failure = undefined;
     try {
-      data = await resolveDOIAsCSLJSON(session, url);
+      data = await resolveDOIAsCSLJSON(session, url, setFailure);
       if (data) {
         session.log.debug(toc(`Fetched reference CSL-JSON for doi:${normalizedDoi} in %s`));
       } else {
@@ -138,7 +159,10 @@ export async function resolveDoiOrg(
       session.log.debug(`CSL-JSON from doi.org was malformed for doi:${normalizedDoi}`);
     }
   }
-  if (!data) return undefined;
+  if (!data) {
+    if (failure) onFailure?.(failure);
+    return undefined;
+  }
   session.log.debug(`Saving DOI CSL-JSON to cache ${filename}`);
   writeToCache(session, filename, JSON.stringify(data));
   return data as unknown as CSL[];
@@ -146,8 +170,16 @@ export async function resolveDoiOrg(
 
 /**
  * Fetch DOI from doi.org to see if it resolves
+ *
+ * @param session - CLI session
+ * @param doiString - DOI
+ * @param onFailure - called if this is unknown because of a temporary failure
  */
-export async function doiOrgResolves(session: ISession, doiString: string): Promise<boolean> {
+export async function doiOrgResolves(
+  session: ISession,
+  doiString: string,
+  onFailure?: OnFetchFailure,
+): Promise<boolean> {
   const normalizedDoi = doi.normalize(doiString);
   const url = doi.buildUrl(doiString); // This must be based on the incoming string, not the normalizedDoi. (e.g. short DOIs)
   if (!doi.validate(doiString) || !normalizedDoi || !url) return false;
@@ -159,10 +191,7 @@ export async function doiOrgResolves(session: ISession, doiString: string): Prom
   }
   const toc = tic();
   session.log.debug('Resolving doi existence from doi.org');
-  const response = await session.fetch(url).catch(() => {
-    session.log.debug(`Request to ${url} failed.`);
-    return null;
-  });
+  const response = await fetchFromDoiOrg(session, url, undefined, onFailure);
   if (!response || !response.ok) {
     session.log.debug(`doi.org fetch failed for ${doiString}`);
     return false;
@@ -180,13 +209,24 @@ export async function getCitation(
   node?: GenericNode,
 ): Promise<SingleCitationRenderer | null> {
   if (!doi.validate(doiString)) return null;
-  const data = await resolveDoiOrg(session, doiString);
+  let failure: FetchFailure | undefined;
+  const setFailure = (value: FetchFailure) => {
+    failure = value;
+  };
+  const data = await resolveDoiOrg(session, doiString, setFailure);
   if (!data) {
-    const resolves = await doiOrgResolves(session, doiString);
+    // After a temporary failure, another request would not tell us whether the DOI exists
+    const resolves = !failure && (await doiOrgResolves(session, doiString, setFailure));
     const normalizedDoi = doi.normalize(doiString);
     let message: string;
     let note: string | undefined;
-    if (resolves) {
+    if (failure) {
+      const problem =
+        failure.kind === 'rate-limit' ? 'Rate limited while looking up' : 'Could not look up';
+      message = `${problem} doi:${normalizedDoi} from doi.org (${failure.reason})`;
+      note =
+        'The DOI may be valid; please build again later or add citation info to local BibTeX file';
+    } else if (resolves) {
       message = `Citation data from doi.org was not available or malformed for doi:${normalizedDoi}`;
       note = `To resolve this error, visit ${doi.buildUrl(doiString)} and add citation info to local BibTeX file`;
     } else {
@@ -258,7 +298,7 @@ export async function transformLinkedDOIs(
     }
   }, 5000);
   let number = 0;
-  // Currently doi.org is strictly rate limiting their requests
+  // Currently doi.org is strictly rate limiting their requests, see `doiLimiter` in the session
   await Promise.all([
     ...linkedDois.map((node) =>
       session.doiLimiter(async () => {

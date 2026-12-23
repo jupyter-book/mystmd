@@ -19,7 +19,7 @@ import {
   tasklistPlugin,
   citationsPlugin,
 } from './plugins.js';
-import { applyDirectives } from './directives.js';
+import { applyDirectives, rawDirectiveBodyPlugin } from './directives.js';
 import { applyRoles } from './roles.js';
 import type { AllOptions } from './fromMarkdown.js';
 import type { GenericParent } from 'myst-common';
@@ -86,6 +86,7 @@ export function createTokenizer(opts?: Options) {
   if (extensions.footnotes) tokenizer.use(footnotePlugin).disable('footnote_inline'); // not yet implemented in myst-parser
   if (extensions.citations) tokenizer.use(citationsPlugin);
   tokenizer.use(rolePlugin).use(directivePlugin);
+  tokenizer.use(rawDirectiveBodyPlugin, parsedOpts.directives);
   if (extensions.math) tokenizer.use(mathPlugin, extensions.math);
   if (extensions.deflist) tokenizer.use(deflistPlugin);
   if (extensions.tasklist) tokenizer.use(tasklistPlugin);
