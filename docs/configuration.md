@@ -56,7 +56,7 @@ If your Jupyter Notebook is described as a markdown file (e.g. using [jupytext](
 :::{tip} a Jupytext (md:markdown) example
 :class: dropdown
 
-````{code}
+````{code} markdown
 :linenos:
 :emphasize-lines: 15-16
 ---
@@ -89,7 +89,7 @@ import numpy as np
 :::{tip} a Jupytext (md:myst) example
 :class: dropdown
 
-````{code}
+````{code} markdown
 :linenos:
 :emphasize-lines: 14-15
 ---

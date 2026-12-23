@@ -206,6 +206,8 @@ project:
 
 Some messages are about a file that is not a source page, such as a config file or an image being converted. These messages use the path of that file. Messages without any file never match a rule that has `paths`. Run myst with `--debug` to see the file path attached to each message.
 
+(pattern-matching-in-keys)=
+
 ### Pattern Matching in Keys
 
 Keys support glob patterns, allowing you to match multiple URLs or paths with a single pattern. Patterns use the same glob syntax as many modern build tools. Matching is case-sensitive, for both `keys` and `paths`, and:
