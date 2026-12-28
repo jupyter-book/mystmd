@@ -81,11 +81,17 @@ async function writeGitignore(session: ISession) {
 export async function init(session: ISession, opts: InitOptions) {
   const { project, site, writeTOC, ghPages, ghCurvenote, readthedocs } = opts;
 
-  if (ghPages) return githubPagesAction(session);
-  if (ghCurvenote) return githubCurvenoteAction(session);
-  if (readthedocs) return readTheDocsAction(session);
+  const hasAction = Boolean(ghPages || ghCurvenote || readthedocs);
+  const hasInit = Boolean(project || site || writeTOC);
 
-  if (!project && !site && !writeTOC) {
+  if (hasAction && !hasInit) {
+    if (ghPages) await githubPagesAction(session);
+    if (ghCurvenote) await githubCurvenoteAction(session);
+    if (readthedocs) await readTheDocsAction(session);
+    return;
+  }
+
+  if (!hasInit) {
     session.log.info(WELCOME());
   }
 
@@ -185,8 +191,11 @@ export async function init(session: ISession, opts: InitOptions) {
     await loadConfig(session, '.');
     await loadProjectFromDisk(session, '.', { writeTOC });
   }
+  if (ghPages) await githubPagesAction(session);
+  if (ghCurvenote) await githubCurvenoteAction(session);
+  if (readthedocs) await readTheDocsAction(session);
   // If we have any options, this command is complete!
-  if (writeTOC || project || site) return;
+  if (hasInit || hasAction) return;
   session.log.info(''); // New line
   const promptStart = await inquirer.prompt([
     {
