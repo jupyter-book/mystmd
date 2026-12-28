@@ -962,3 +962,49 @@ cases:
       :::{topic}
       Topic content
       :::
+  - title: figure container with code cell and caption
+    mdast:
+      type: root
+      children:
+        - type: container
+          kind: figure
+          label: my-cell
+          children:
+            - type: code
+              lang: python
+              value: print("hi")
+            - type: outputs
+              children: []
+            - type: caption
+              children:
+                - type: paragraph
+                  children:
+                    - type: text
+                      value: A caption
+    markdown: |-
+      ```{code-block} python
+      :name: my-cell
+      :caption: A caption
+
+      print("hi")
+      ```
+  - title: figure container with embedded source label
+    mdast:
+      type: root
+      children:
+        - type: container
+          kind: figure
+          source:
+            label: embedded-fig
+          children: []
+    markdown: |-
+      :::{figure} #embedded-fig
+      :::
+  - title: figure container without image, code, or source
+    mdast:
+      type: root
+      children:
+        - type: container
+          kind: figure
+          children: []
+    markdown: ''

@@ -167,7 +167,7 @@ function writeFlowDirective(name: string, args?: string, options?: DirectiveOpti
 
 function containerValidator(node: any, file: VFile) {
   const { kind } = node;
-  if (kind === 'figure' && !select('image', node)) {
+  if (kind === 'figure' && !select('image', node) && !select('code', node) && !node.source?.label) {
     fileError(file, 'Figure container must have image node child', {
       node,
       source: 'myst-to-md',
@@ -193,6 +193,25 @@ function containerValidator(node: any, file: VFile) {
 const FIGURE_OPTS = ['label', 'class', 'width', 'align', 'title', 'alt', 'placeholder'];
 const TABLE_KEYS = ['headerRows', 'label', 'class', 'width', 'align'];
 
+function renderCodeContainer(
+  node: any,
+  children: GenericNode[],
+  _: Parent,
+  state: NestedState,
+  info: Info,
+): string {
+  const codeNode: GenericNode | undefined = select('code', node);
+  if (!codeNode) return '';
+  const combinedNode: Record<string, any> = { ...codeNode };
+  CODE_BLOCK_KEYS.forEach((key) => {
+    const val = node[key];
+    if (val) combinedNode[key] = val;
+  });
+  const caption = toText(children);
+  if (caption) combinedNode.caption = caption;
+  return code(combinedNode, _, state, info);
+}
+
 /**
  * Handler for container nodes
  *
@@ -210,8 +229,14 @@ function container(node: any, _: Parent, state: NestedState, info: Info): string
       delete imageNode.alt;
     }
     const placeholderNode = imageNodes.find((img) => img.placeholder);
-    const url = imageNode?.urlSource ?? imageNode?.url ?? `#${node.source.label}`;
-    if (!url) return '';
+    const url =
+      imageNode?.urlSource ?? imageNode?.url ?? (node.source?.label ? `#${node.source.label}` : '');
+    if (!url) {
+      if (select('code', node)) {
+        return renderCodeContainer(node, children, _, state, info);
+      }
+      return '';
+    }
     const combinedNode: Record<string, any> = { type: 'container', url, children };
     FIGURE_OPTS.forEach((key) => {
       const val = node[key] ?? imageNode?.[key];
@@ -272,16 +297,7 @@ function container(node: any, _: Parent, state: NestedState, info: Info): string
     };
     return writeFlowDirective('list-table', args, options)(combinedNode, _, state, info);
   } else if (node.kind === 'code') {
-    const codeNode: GenericNode | undefined = select('code', node);
-    if (!codeNode) return '';
-    const combinedNode: Record<string, any> = { ...codeNode };
-    CODE_BLOCK_KEYS.forEach((key) => {
-      const val = node[key];
-      if (val) combinedNode[key] = val;
-    });
-    const caption = toText(children);
-    if (caption) combinedNode.caption = caption;
-    return code(combinedNode, _, state, info);
+    return renderCodeContainer(node, children, _, state, info);
   }
   return '';
 }
