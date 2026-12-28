@@ -354,6 +354,26 @@ function referenceFileFromPartFile(session: ISession, partFile: string) {
  * Then this function should be invoked before `postProcessMdast`, as that
  * function assumes all page ReferenceStates are fully resolved.
  */
+export function mergeTargetCounts(
+  previousCounts: TargetCounts | undefined,
+  currentCounts: TargetCounts,
+  numbering: ReferenceState['numbering'],
+): TargetCounts {
+  if (!previousCounts) return currentCounts;
+  const heading = currentCounts.heading.map((count, ind) =>
+    count === null ? (previousCounts.heading?.[ind] ?? null) : count,
+  );
+  const merged = { ...currentCounts, heading } as TargetCounts;
+  Object.entries(previousCounts).forEach(([key, val]) => {
+    if (key === 'heading' || key in merged) return;
+    const enabled = numbering[key]?.enabled ?? numbering.all?.enabled;
+    if (enabled === false) {
+      merged[key] = val as { main: number; sub: number };
+    }
+  });
+  return merged;
+}
+
 export function selectPageReferenceStates(
   session: ISession,
   pages: { file: string }[],
@@ -381,7 +401,7 @@ export function selectPageReferenceStates(
         frontmatter.enumerator = state.enumerator;
       }
       if (mdast) enumerateTargetsTransform(mdast, { state, hidden });
-      previousCounts = state.targetCounts;
+      previousCounts = mergeTargetCounts(previousCounts, state.targetCounts, state.numbering);
       logMessagesFromVFile(session, vfile);
       if (state) {
         const selectedFile = selectors.selectFileInfo(session.store.getState(), state.filePath);
