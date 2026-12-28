@@ -52,10 +52,32 @@ export function clirun<S extends ISession>(
 
 export function tic() {
   let start = process.hrtime();
+  let elapsed: [number, number] = [0, 0];
+  let paused = false;
+  const add = (a: [number, number], b: [number, number]): [number, number] => {
+    const sec = a[0] + b[0];
+    const ns = a[1] + b[1];
+    return [sec + Math.floor(ns / 1e9), ns % 1e9];
+  };
   function toc(f = '') {
-    const time = prettyHrtime(process.hrtime(start));
+    const total = paused ? elapsed : add(elapsed, process.hrtime(start));
+    const time = prettyHrtime(total);
+    elapsed = [0, 0];
     start = process.hrtime();
+    paused = false;
     return f ? f.replace('%s', time) : time;
   }
+  toc.pause = () => {
+    if (!paused) {
+      elapsed = add(elapsed, process.hrtime(start));
+      paused = true;
+    }
+  };
+  toc.resume = () => {
+    if (paused) {
+      start = process.hrtime();
+      paused = false;
+    }
+  };
   return toc;
 }

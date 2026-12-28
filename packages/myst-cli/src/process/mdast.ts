@@ -190,9 +190,13 @@ export async function transformMdast(
   if (execute && !frontmatter.execute?.skip) {
     const cachePath = path.join(session.buildPath(), 'execute');
     const fileName = path.basename(file);
+    const waitToc = tic();
+    toc.pause();
     session.log.debug(`⏳ Waiting for execution slot: ${fileName}`);
     await session.executionSemaphore.runExclusive(async () => {
-      session.log.debug(`▶️  Executing: ${fileName}`);
+      toc.resume();
+      const execToc = tic();
+      session.log.debug(waitToc(`▶️  Executing: ${fileName} (waited %s)`));
       await kernelExecutionTransform(mdast, vfile, {
         basePath: session.sourcePath(),
         cache: new TieredExecutionCache(
@@ -205,7 +209,7 @@ export async function transformMdast(
         errorIsFatal: false,
         log: session.log,
       });
-      session.log.debug(`✅ Completed execution: ${fileName}`);
+      session.log.debug(execToc(`✅ Completed execution: ${fileName} in %s`));
     });
   }
 
