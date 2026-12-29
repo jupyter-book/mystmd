@@ -25,6 +25,17 @@ const builtInMacros = {
   '\\mbox': '\\text{#1}', // mbox is not supported in KaTeX, this is an OK fallback
 };
 
+const textEncoder = new TextEncoder();
+const textDecoder = new TextDecoder();
+
+/**
+ * Flatten V8 cons strings produced by KaTeX into a contiguous string so
+ * large sites do not retain the tree of concatenated fragments in memory.
+ */
+function flattenString(value: string): string {
+  return textDecoder.decode(textEncoder.encode(value));
+}
+
 function transformMathValue(file: VFile, node: Math | InlineMath) {
   let { value } = node;
   if (!value) return undefined;
@@ -209,7 +220,7 @@ export function renderEquation(file: VFile, node: Math | InlineMath, opts?: Opti
   value = replaceEqnarray(file, value, node);
   const result = tryRender(file, node, value, opts);
   if (result.html) {
-    (node as any).html = result.html;
+    (node as any).html = flattenString(result.html);
   }
   if (result.warnings) {
     result.warnings.forEach((message) => {

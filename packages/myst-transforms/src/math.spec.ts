@@ -71,6 +71,28 @@ describe('Test math transformations', () => {
     mathTransform(tree, file, { macros: { '\\bf': '{\\mathbf #1}' } });
     expect(file.messages.length).toBe(0);
   });
+  test('Flattens KaTeX HTML strings to avoid cons-string heap bloat', () => {
+    const file = new VFile();
+    const count = 3000;
+    const nodes = Array.from({ length: count }, (_, i) => {
+      const p = Math.floor(i / 400);
+      const f = i % 400;
+      return {
+        type: 'inlineMath',
+        value: `\\sum_{i=1}^{${p}} \\frac{x_{i}^{${f}}}{\\sqrt{i+${f}}} \\leq \\int_0^{${p}} g_{${f}}(t)\\,dt`,
+      } as any;
+    });
+    const tree = { children: nodes } as any;
+    const heapBefore = process.memoryUsage().heapUsed;
+    mathTransform(tree, file);
+    const heapAfter = process.memoryUsage().heapUsed;
+    const totalChars = nodes.reduce((sum, node) => sum + (node.html?.length ?? 0), 0);
+    const bytesPerChar = (heapAfter - heapBefore) / totalChars;
+    expect(file.messages.length).toBe(0);
+    expect(totalChars).toBeGreaterThan(0);
+    // Unflattened V8 cons strings retain >6 bytes/char; flattened strings stay near ~2 bytes/char.
+    expect(bytesPerChar).toBeLessThan(3.5);
+  });
 });
 
 describe('Test math transform as a plugin', () => {
