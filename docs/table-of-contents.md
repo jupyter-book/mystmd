@@ -159,7 +159,7 @@ project:
 ```
 
 :::{note} Landing page title
-The landing page inherits its TOC title from `title` field of [the project formatter](frontmatter.md#all-available-frontmatter-fields), if it is defined.
+The landing page inherits its TOC title from `title` field of [the project formatter](#all-frontmatter-fields), if it is defined.
 Otherwise it will be the title or the top heading of the page.
 :::
 
@@ -172,7 +172,7 @@ in the document if `title` isn't specified.
 
 **To override the page title in navigation menus** without changing the page's primary title, you have two options:
 
-- The [`short_title`](frontmatter#all-available-frontmatter-fields) field in page frontmatter.
+- The [`short_title`](#all-frontmatter-fields)) field in page frontmatter.
 - The `title` field in a Table of Contents entry (this will override `short_title` above if both are set).
 
 For example via page frontmatter:

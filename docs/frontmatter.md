@@ -28,6 +28,7 @@ project:
   edit_url: null
 ```
 
+(all-frontmatter-fields)=
 ## All available frontmatter fields
 
 ```{list-table} A list of available frontmatter fields and their behavior across projects and pages
