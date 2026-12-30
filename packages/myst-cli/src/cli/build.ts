@@ -2,6 +2,7 @@ import { Command } from 'commander';
 import {
   makeCheckLinksOption,
   makeDocxOption,
+  makeEpubOption,
   makeForceOption,
   makeJatsOption,
   makePdfOption,
@@ -28,7 +29,7 @@ import { readableName } from '../utils/whiteLabelling.js';
 
 export function makeBuildCommand() {
   const command = new Command('build')
-    .description('Build PDF, LaTeX, Word and website exports from MyST files')
+    .description('Build PDF, LaTeX, Word, EPUB and website exports from MyST files')
     .argument('[files...]', 'list of files to export')
     .addOption(makeExecuteOption('Execute Notebooks'))
     .addOption(makeExecuteParallelOption())
@@ -36,6 +37,7 @@ export function makeBuildCommand() {
     .addOption(makeTexOption('Build LaTeX outputs'))
     .addOption(makeTypstOption('Build Typst outputs'))
     .addOption(makeDocxOption('Build Docx output'))
+    .addOption(makeEpubOption('Build EPUB output'))
     .addOption(makeMdOption('Build MD output'))
     .addOption(makeJatsOption('Build JATS xml output'))
     .addOption(makeMecaOptions('Build MECA zip output'))

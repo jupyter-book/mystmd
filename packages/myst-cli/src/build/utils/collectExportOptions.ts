@@ -41,6 +41,8 @@ export function resolveArticlesFromProject(
 ): ResolvedArticles {
   const { file, pages } = proj;
   const fileAsPage = { file, level: 1 };
+  // The project index is a reading-order entry in an EPUB.
+  if (exp.format === ExportFormats.epub) return { articles: [fileAsPage, ...pages] };
   const articles = pages?.length ? [...pages] : [fileAsPage];
   if (MULTI_ARTICLE_EXPORT_FORMATS.includes(exp.format)) {
     return { articles };
@@ -56,7 +58,7 @@ export function resolveArticlesFromProject(
     if (articles.length > 1) {
       fileError(
         vfile,
-        "multiple articles are only supported for 'tex', 'typst', and 'pdf' exports",
+        "multiple articles are only supported for 'tex', 'typst', 'pdf', and 'epub' exports",
         {
           ruleId: RuleId.validFrontmatterExportList,
         },
@@ -89,7 +91,11 @@ function resolveArticlesFromTOC(
     level = 0;
   }
   const proj = projectFromTOC(session, projectPath, toc, level, vfile.path);
-  return resolveArticlesFromProject(exp, proj, vfile);
+  const resolved = resolveArticlesFromProject(exp, proj, vfile);
+  if (exp.format === ExportFormats.epub && toc[0].title && resolved.articles?.[0]) {
+    resolved.articles[0].title = toc[0].title;
+  }
+  return resolved;
 }
 
 function resolveArticlesFromSphinxTOC(
@@ -271,6 +277,7 @@ export function resolveArticles(
 
 export const ALLOWED_EXTENSIONS: Record<ExportFormats, string[]> = {
   [ExportFormats.docx]: ['.doc', '.docx'],
+  [ExportFormats.epub]: ['.epub'],
   [ExportFormats.md]: ['.md'],
   [ExportFormats.meca]: ['.zip', '.meca'],
   [ExportFormats.pdf]: ['.pdf'],

@@ -438,7 +438,7 @@ For usage information, see [](./documents-exports.md).
 * - `id`
   - a string - a local identifier that can be used to reference the export
 * - `format`
-  - one of `pdf` (built with $\LaTeX$ or Typst, depending on the template), `tex` (raw $\LaTeX$ files), `pdf+tex` (both PDF and raw $\LaTeX$ files) `typst` (raw Typst files and built PDF file), `docx`, `md`, `jats`, or `meca`
+  - one of `pdf` (built with $\LaTeX$ or Typst, depending on the template), `tex` (raw $\LaTeX$ files), `pdf+tex` (both PDF and raw $\LaTeX$ files) `typst` (raw Typst files and built PDF file), `docx`, [`epub`](#export:epub), `md`, `jats`, or `meca`
 * - `template`
   - a string - name of an existing [MyST template](https://github.com/myst-templates) or a local path to a template folder. Templates are only available for `pdf`, `tex`, `typst`, and `docx` formats.
 * - `output`
@@ -446,7 +446,7 @@ For usage information, see [](./documents-exports.md).
 * - `zip`
   - a boolean - if `true`, zip the output - only applies for multi-file exports `tex`, `pdf+tex` and `typst`.
 * - `articles`
-  - a list of strings - path(s) to articles to include in your export - this is required for exports defined in project frontmatter; for page frontmatter, the default article will be the page itself. Not all exports currently support multiple articles.
+  - An ordered list of source files. Page exports default to the current page. An EPUB project export uses the project table of contents by default. Not all exports support multiple articles.
 * - `toc`
   - a string - path to jupyterbook `_toc.yml` file - may be used as an alternative to listing `articles`
 * - `sub_articles`

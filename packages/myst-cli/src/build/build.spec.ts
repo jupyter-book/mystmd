@@ -30,6 +30,7 @@ describe('get export formats', () => {
       getAllowedExportFormats({ all: true, docx: true, pdf: false, tex: false, xml: false }),
     ).toEqual([
       ExportFormats.docx,
+      ExportFormats.epub,
       ExportFormats.pdf,
       ExportFormats.pdftex,
       ExportFormats.typst,
@@ -90,7 +91,7 @@ describe('exportSite', () => {
   it('force with existing config does not export site', async () => {
     expect(exportSite(sessionWithConfig, { force: true })).toBeFalsy();
   });
-  it.each(['docx', 'pdf', 'tex', 'xml', 'md', 'meca', 'cff'])(
+  it.each(['docx', 'epub', 'pdf', 'tex', 'xml', 'md', 'meca', 'cff'])(
     '%s with existing config does not export site',
     (opt) => {
       const opts: Record<string, boolean> = {};

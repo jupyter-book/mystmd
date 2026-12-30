@@ -25,6 +25,10 @@ export function makeDocxOption(description: string) {
   return new Option('--word, --docx', description).default(false);
 }
 
+export function makeEpubOption(description: string) {
+  return new Option('--epub', description).default(false);
+}
+
 export function makeMdOption(description: string) {
   return new Option('--md', description).default(false);
 }

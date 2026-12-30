@@ -191,7 +191,7 @@ cases:
           template: default
           a: 1
     errors: 1
-  - title: tex/pdf/pdf+tex support multiple articles
+  - title: tex/pdf/pdf+tex/epub support multiple articles
     raw:
       exports:
         - format: pdf
@@ -209,6 +209,11 @@ cases:
             - a.md
             - b.md
             - c.md
+        - format: epub
+          articles:
+            - a.md
+            - b.md
+            - c.md
     normalized:
       exports:
         - format: pdf
@@ -222,6 +227,11 @@ cases:
             - file: b.md
             - file: c.md
         - format: pdf+tex
+          articles:
+            - file: a.md
+            - file: b.md
+            - file: c.md
+        - format: epub
           articles:
             - file: a.md
             - file: b.md
@@ -270,6 +280,17 @@ cases:
     normalized:
       exports:
         - format: pdf
+  - title: EPUB export strings accept a format, extension, or filename
+    raw:
+      exports:
+        - epub
+        - .epub
+        - book.epub
+    normalized:
+      exports:
+        - format: epub
+        - format: epub
+        - output: book.epub
   - title: pdf output adds format
     raw:
       exports:

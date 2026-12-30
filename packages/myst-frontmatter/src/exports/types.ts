@@ -6,6 +6,7 @@ export enum ExportFormats {
   pdftex = 'pdf+tex',
   typst = 'typst',
   docx = 'docx',
+  epub = 'epub',
   xml = 'xml',
   md = 'md',
   meca = 'meca',

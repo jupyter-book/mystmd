@@ -15,6 +15,7 @@ import { resolveAndLogErrors } from './resolveAndLogErrors.js';
 import { runTexZipExport, runTexExport } from '../tex/single.js';
 import { runTypstExport, runTypstPdfExport, runTypstZipExport } from '../typst.js';
 import { runWordExport } from '../docx/single.js';
+import { runEpubExport } from '../epub/index.js';
 import { runJatsExport } from '../jats/single.js';
 import { texExportOptionsFromPdf } from '../pdf/single.js';
 import { createPdfGivenTexExport } from '../pdf/create.js';
@@ -109,6 +110,8 @@ async function _localArticleExport(
         }
       } else if (format === ExportFormats.docx) {
         exportFn = runWordExport;
+      } else if (format === ExportFormats.epub) {
+        exportFn = runEpubExport;
       } else if (format === ExportFormats.xml) {
         exportFn = runJatsExport;
       } else if (format === ExportFormats.md) {
