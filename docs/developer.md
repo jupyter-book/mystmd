@@ -659,7 +659,7 @@ You can find the latest releases at: https://github.com/jupyter-book/mystmd/rele
 Feel free to use the blog to post release notes as well.
 This should be as simple and quick as possible, don't over-think it. Here are some simple steps:
 
-1. Copy and paste the [release notes you generated](#release:notes) into a new file [on our blog repository](https://github.com/jupyter-book/blog).
+1. Copy and paste the [release notes you generated](#release:github) into a new file [on our blog repository](https://github.com/jupyter-book/blog).
 2. Use the following YAML header metadata for the post:
 
    ```yaml

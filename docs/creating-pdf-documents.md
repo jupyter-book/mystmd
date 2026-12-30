@@ -4,7 +4,7 @@ description: Export to over 400 journal templates from a MyST Markdown file, whi
 ---
 
 MyST can create a PDF for print-ready scientific papers or books.
-It does so by first _rendering_ your MyST document into [$\LaTeX$](#render-latex) or [Typst](#render-typst) and then using those engines to create a PDF.
+It does so by first _rendering_ your MyST document into [$\LaTeX$](#render-latex) or [Typst](#rendering-pdfs-with-typst) and then using those engines to create a PDF.
 
 Myst uses **templates** to allow you to control the look and feel of the final PDF output. The [MyST Templates organization](https://github.com/myst-templates) contains templates for rendering MyST documents into the structure of over 400 journals.
 
@@ -97,8 +97,6 @@ Ensure that you download a full distribution with appropriate libraries installe
 
 % Probably a note in the future about running this remotely?
 
-(rendering-pdfs-with-typst)=
-
 ### LaTeX export gotchas
 
 By default, MyST-rendered PDFs will use the `\section` command as the top-level heading in LaTeX. This is standard for scientific papers and short reports. However, if you are writing a book or long document (e.g. with Jupyter Book), this may cause errors as LaTeX expects the `\chapter` or `\part` command to be top-level. MyST can accomodate for this difference by manually setting the `level` key to each file you wish to export, as per the table below:
@@ -169,6 +167,7 @@ exports:
 
 This will render the chapters using the `\chapter` command, ensuring it is consistent with LaTeX's book rendering.
 
+(rendering-pdfs-with-typst)=
 ## Rendering PDFs with Typst
 
 [Typst](https://typst.app) is a markup-based typesetting language. It is **significantly faster and simpler than using $\LaTeX$** with results of equal or better quality.
@@ -268,7 +267,7 @@ abstract: |
 
 ### Template `options`
 
-Template authors should choose to use [standard frontmatter](./frontmatter.md) properties where possible, however, all templates can also expose custom options through their [](xref:jtex#template-yml). Include options for the build in the exports list. For example, to turn on `line_numbers` in the template, add the option to the dictionary.
+Template authors should choose to use [standard frontmatter](./frontmatter.md) properties where possible, however, all templates can also expose custom options through their [](xref:jtex/template-yml). Include options for the build in the exports list. For example, to turn on `line_numbers` in the template, add the option to the dictionary.
 
 ```{code-block} yaml
 :linenos:

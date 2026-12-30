@@ -27,6 +27,9 @@ To learn more about the syntax and usage of the directives, please refer to the 
 :::{myst:directive} csv-table
 :::
 
+:::{myst:directive} div
+:::
+
 :::{myst:directive} dropdown
 :::
 

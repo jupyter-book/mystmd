@@ -4,6 +4,7 @@ short_title: Blocks & Comments
 description: Blocks provide structural division in a MyST document using `+++`. These correspond, for example, to separate cells in a Jupyter Notebook. To add a comment, start your line with `%`.
 ---
 
+(blocks)=
 ## Blocks
 
 `Blocks` provide a structural division of MyST documents using `+++`.

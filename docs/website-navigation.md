@@ -151,7 +151,7 @@ site:
 
 The contents of `primary-sidebar-footer.md` will be rendered at the bottom of the primary sidebar.
 
-Note that this is distinct from the [site-wide footer](navigation:footer).
+Note that this is distinct from the [site-wide footer](#navigation:footer).
 
 (navigation:content-window)=
 
@@ -278,7 +278,7 @@ See [site "parts" configuration](#parts:site) for more ways you can configure si
 ### Style your footer
 
 By default footers have style that is similar to the rest of your document.
-To define a different style (e.g., a multi-column footer with links), use a combination of [`{grid}` and button elements](#grids), along with a [custom CSS style sheet](style-sheet).
+To define a different style (e.g., a multi-column footer with links), use a combination of [`{grid}` and button elements](#grids), along with a [custom CSS style sheet](#style-sheet).
 Footers are wrapped in a `div` with class `.footer`, which can be used in CSS to select items for styling.
 
 For example, the following `myst.yml` configuration adds a `footer.css` file that can be used to define the look and feel of your footer.

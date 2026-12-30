@@ -50,6 +50,7 @@ affiliations:
 
 See [the `authors` frontmatter reference](#frontmatter:authors) for a list of all authorship metadata fields you can use.
 
+(re-use-author-information-across-repositories-and-projects)=
 ### Re-use author information across repositories and projects
 
 By [extending MyST configuration files](#composing-myst-yml) you can store author information in one place and re-use it across many other locations.

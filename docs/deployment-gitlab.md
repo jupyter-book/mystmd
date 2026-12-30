@@ -17,6 +17,7 @@ If you are new to GitLab or you are not familiar with `git`, please proceed to [
 
 To get setup with GitLab Pages, ensure that your repository is hosted in GitLab and you are in the root of the Git repository.
 
+(deployment-with-uv)=
 ### Deployment with uv
 Create `.gitlab-ci.yml` file in the root of your project with the content provided below:
 
@@ -244,7 +245,7 @@ An example `.gitlab-ci.yml` file for this deployment method is shown below.
 
 ```{code} yaml
 :filename: .gitlab-ci.yml
-:lineos:
+:linenos:
 
 stages:
   - deploy
@@ -288,6 +289,7 @@ deploy:
 
 Note that this way of deploying requires a gitlab runner.
 
+(instructions-for-beginners)=
 ## Instructions for beginners
 If this is your first time using GitLab, complete these one-time setup steps:
 1. [Install Git](https://docs.gitlab.com/topics/git/how_to_install_git/) 

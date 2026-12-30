@@ -12,4 +12,4 @@ For example, let's assume your web server's base URL is `http://www.example.com`
 cp -r _build/html /var/www/html/my-project
 ```
 
-then the resulting URL would be `http://www.example.com/my-project`, and you are all set if you have [configured the base URL](deployment.md#deploy-base-url).
+then the resulting URL would be `http://www.example.com/my-project`, and you are all set if you have [configured the base URL](deployment.md#deploy:base-url).

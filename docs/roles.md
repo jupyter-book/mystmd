@@ -42,6 +42,9 @@ description: A full list of the roles included in MyST Markdown by default.
 :::{myst:role} smallcaps
 :::
 
+:::{myst:role} span
+:::
+
 :::{myst:role} subscript
 :::
 

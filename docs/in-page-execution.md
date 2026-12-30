@@ -3,8 +3,6 @@ title: In-Page Execution
 subtitle: Connecting Jupyter Kernels to your MyST website
 description: MyST allows you to connect a website directly to a Jupyter Kernel, enabling interactive computation on your page.
 thumbnail: thumbnails/integrating-jupyter.png
-aliases:
-  - integrating-jupyter
 ---
 
 In-page execution allows you to connect a live Jupyter kernel to your website, allowing you to add interactive visualizations and interactivity that is powered with a live kernel. This allows your readers to reproduce the outputs of your document in real-time, and to add more complex interactive content via tools like [`ipywidgets`](https://ipywidgets.readthedocs.io/) or [Panel](https://github.com/holoviz/panel).
@@ -108,7 +106,7 @@ project:
       repo: https://github.com/binder-examples/requirements # default repo
 ```
 
-By default, MyST will use the `HEAD` of the repository, which usually corresponds to the `main` branch. To choose a different branch, see [](#in-page-computation-choose-branch).
+By default, MyST will use the `HEAD` of the repository, which usually corresponds to the `main` branch. To choose a different branch, see [](#binder-option-branch).
 
 ````{tip} Equivalent Syntax
 :class: dropdown
