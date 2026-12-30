@@ -2,6 +2,7 @@ import { Command } from 'commander';
 import {
   makeAllOption,
   makeDocxOption,
+  makeEpubOption,
   makeHtmlOption,
   makeJatsOption,
   makeMdOption,
@@ -29,6 +30,7 @@ export function makeCleanCommand() {
     .addOption(makeTexOption('Clean LaTeX outputs'))
     .addOption(makeTypstOption('Clean typst output'))
     .addOption(makeDocxOption('Clean Docx output'))
+    .addOption(makeEpubOption('Clean EPUB output'))
     .addOption(makeMdOption('Clean MD output'))
     .addOption(makeJatsOption('Clean JATS xml output'))
     .addOption(makeMecaOptions('Clean MECA zip output'))

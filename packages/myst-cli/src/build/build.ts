@@ -21,6 +21,7 @@ type FormatBuildOpts = {
   /** Options to decide what to build */
   site?: boolean;
   docx?: boolean;
+  epub?: boolean;
   pdf?: boolean;
   tex?: boolean;
   typst?: boolean;
@@ -37,14 +38,15 @@ type FormatBuildOpts = {
 export type BuildOpts = FormatBuildOpts & CollectionOptions & RunExportOptions & StartOptions;
 
 export function hasAnyExplicitExportFormat(opts: BuildOpts): boolean {
-  const { docx, pdf, tex, typst, xml, md, meca, cff } = opts;
-  return docx || pdf || tex || typst || xml || md || meca || cff || false;
+  const { docx, epub, pdf, tex, typst, xml, md, meca, cff } = opts;
+  return docx || epub || pdf || tex || typst || xml || md || meca || cff || false;
 }
 
 /**
  * Determine all allowed export formats based on CLI options and arguments
  *
  * @param opts.docx docx export explicitly requested with --docx option
+ * @param opts.epub EPUB export explicitly requested with --epub option
  * @param opts.pdf pdf export explicitly requested with --pdf option
  * @param opts.tex (all formats follow as above)
  * @param opts.typst
@@ -55,11 +57,12 @@ export function hasAnyExplicitExportFormat(opts: BuildOpts): boolean {
  * @param opts.explicit explicit input file was provided
  */
 export function getAllowedExportFormats(opts: FormatBuildOpts & { explicit?: boolean }) {
-  const { docx, pdf, tex, typst, xml, md, meca, cff, all, explicit } = opts;
+  const { docx, epub, pdf, tex, typst, xml, md, meca, cff, all, explicit } = opts;
   const formats = [];
   const any = hasAnyExplicitExportFormat(opts);
   const override = all || (!any && explicit);
   if (docx || override) formats.push(ExportFormats.docx);
+  if (epub || override) formats.push(ExportFormats.epub);
   if (pdf || override) {
     formats.push(ExportFormats.pdf, ExportFormats.pdftex, ExportFormats.typst);
   }
@@ -78,9 +81,10 @@ export function getAllowedExportFormats(opts: FormatBuildOpts & { explicit?: boo
  * Return requested formats from CLI options
  */
 export function getRequestedExportFormats(opts: FormatBuildOpts) {
-  const { docx, pdf, tex, typst, xml, md, meca, cff } = opts;
+  const { docx, epub, pdf, tex, typst, xml, md, meca, cff } = opts;
   const formats = [];
   if (docx) formats.push(ExportFormats.docx);
+  if (epub) formats.push(ExportFormats.epub);
   if (pdf) formats.push(ExportFormats.pdf);
   if (tex) formats.push(ExportFormats.tex);
   if (typst) formats.push(ExportFormats.typst);
@@ -237,11 +241,7 @@ export async function build(session: ISession, files: string[], opts: BuildOpts)
   if (exportLogList.length === 0) {
     if (!(site || performSiteBuild)) {
       // Print out the kinds that are filtered
-      const kinds = Object.entries(opts)
-        .filter(
-          ([k, v]) => ['docx', 'pdf', 'tex', 'typst', 'xml', 'md', 'meca', 'cff'].includes(k) && v,
-        )
-        .map(([k]) => k);
+      const kinds = getRequestedExportFormats(opts);
       session.log.info(
         `📭 No file exports${
           kinds.length > 0 ? ` with kind "${kinds.map(extToKind).join('", "')}"` : ''

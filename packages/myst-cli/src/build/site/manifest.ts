@@ -39,6 +39,7 @@ export async function resolvePageExports(session: ISession, file: string): Promi
       [file],
       [
         ExportFormats.docx,
+        ExportFormats.epub,
         ExportFormats.pdf,
         ExportFormats.tex,
         ExportFormats.typst,
@@ -49,7 +50,7 @@ export async function resolvePageExports(session: ISession, file: string): Promi
     )
   )
     .filter((exp) => {
-      return ['.docx', '.pdf', '.zip', '.xml'].includes(path.extname(exp.output));
+      return ['.docx', '.epub', '.pdf', '.zip', '.xml'].includes(path.extname(exp.output));
     })
     .filter((exp) => {
       return fs.existsSync(exp.output);

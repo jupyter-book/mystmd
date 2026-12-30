@@ -1,6 +1,6 @@
 ---
 title: Exporting overview
-description: Create an export for PDF, LaTeX, Typst, Docx, JATS, or CITATION.cff in your page or project frontmatter, and use `myst build` to build the export.
+description: Create an export for PDF, LaTeX, Typst, Docx, EPUB, JATS, or CITATION.cff in your page or project frontmatter, and use `myst build` to build the export.
 ---
 
 You can export MyST content into one or more static documents, and optionally bundle them with a MyST website. This section gives an overview of the Exporting process and major configuration options.
@@ -21,6 +21,8 @@ Below are supported export types and links to documentation for further reading:
   * [](./creating-pdf-documents.md)
 - * `typst`
   * [](./creating-pdf-documents.md)
+- * `epub`
+  * [](#export:epub)
 - * `JATS`
   * [](./creating-jats-xml.md)
 - * `Microsoft Word`
@@ -155,6 +157,39 @@ When writing longer documents like manuscripts, it's common to write your docume
 You can accomplish this in MyST with the {myst:directive}`include` directive.
 
 See [](#docs:include) for more information.
+
+(export:epub)=
+## Export an EPUB book
+
+To turn one page into an EPUB 3 book, run `myst build --epub chapter.md`.
+This writes `_build/exports/chapter.epub`.
+To choose the filename, run `myst build chapter.md -o book.epub`.
+
+For a multi-page book, define an export in `myst.yml` and run `myst build --epub` from the project directory.
+MyST includes the first page and follows the [table of contents](./table-of-contents.md) in reading order.
+
+```{code-block} yaml
+:filename: myst.yml
+version: 1
+project:
+  title: Field guide
+  authors:
+    - Sam Rivera
+  toc:
+    - file: intro.md
+    - file: trees.md
+    - file: shrubs.md
+  exports:
+    - format: epub
+      output: exports/field-guide.epub
+      language: en-GB
+```
+
+To export a selection of chapters, set `articles` on the export to an ordered list of files.
+The `language` field accepts a language tag such as `fr` or `en-GB` and defaults to `en`.
+EPUB exports need no template.
+MyST bundles images and renders equations as MathML. For interactive notebook outputs, provide a static image for the book.
+Links to pages outside the book appear as text. External web links remain clickable.
 
 (export:myst)=
 

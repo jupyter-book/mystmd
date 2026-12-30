@@ -18,6 +18,7 @@ function promptContinue() {
 
 export type CleanOptions = {
   docx?: boolean;
+  epub?: boolean;
   pdf?: boolean;
   tex?: boolean;
   xml?: boolean;
@@ -37,6 +38,7 @@ export type CleanOptions = {
 
 const ALL_OPTS: CleanOptions = {
   docx: true,
+  epub: true,
   pdf: true,
   tex: true,
   xml: true,
@@ -53,6 +55,7 @@ const ALL_OPTS: CleanOptions = {
 };
 const DEFAULT_OPTS: CleanOptions = {
   docx: true,
+  epub: true,
   pdf: true,
   tex: true,
   xml: true,
@@ -69,6 +72,7 @@ const DEFAULT_OPTS: CleanOptions = {
 function coerceOpts(opts: CleanOptions) {
   const {
     docx,
+    epub,
     pdf,
     tex,
     xml,
@@ -87,6 +91,7 @@ function coerceOpts(opts: CleanOptions) {
   if (all) return { ...opts, ...ALL_OPTS };
   if (
     !docx &&
+    !epub &&
     !pdf &&
     !tex &&
     !xml &&
@@ -142,7 +147,7 @@ export async function clean(session: ISession, files: string[], opts: CleanOptio
   const { site, html, temp, logs, cache, exports, execute, templates, yes } = opts;
   let pathsToDelete: string[] = [];
   const exportOptionsList = await collectAllBuildExportOptions(session, files, opts);
-  if (exports) {
+  if (exports || opts.epub) {
     exportOptionsList.forEach((exportOptions) => {
       pathsToDelete.push(exportOptions.output);
       if (exportOptions.format === ExportFormats.pdftex) {

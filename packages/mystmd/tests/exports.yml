@@ -11,6 +11,16 @@ cases:
     outputs:
       - path: no-config/_build/index.xml
         content: outputs/basic-md-and-config.xml
+  - title: EPUB export writes to the default exports directory
+    cwd: basic-md-and-config
+    args: build --epub index.md
+    outputs:
+      - path: basic-md-and-config/_build/exports/index.epub
+  - title: EPUB export inferred from the output filename
+    cwd: no-config
+    args: build index.md -o _build/book.epub
+    outputs:
+      - path: no-config/_build/book.epub
   - title: Basic tex build
     cwd: basic-tex
     args: build --tex

@@ -53,6 +53,7 @@ export const EXT_TO_FORMAT: Record<string, ExportFormats> = {
   '.tex': ExportFormats.tex,
   '.doc': ExportFormats.docx,
   '.docx': ExportFormats.docx,
+  '.epub': ExportFormats.epub,
   '.md': ExportFormats.md,
   '.zip': ExportFormats.meca,
   '.meca': ExportFormats.meca,
@@ -76,6 +77,7 @@ export const MULTI_ARTICLE_EXPORT_FORMATS = [
   ExportFormats.pdf,
   ExportFormats.tex,
   ExportFormats.pdftex,
+  ExportFormats.epub,
 ];
 
 export function validateExportsList(input: any, opts: ValidationOptions): Export[] | undefined {
@@ -241,7 +243,7 @@ export function validateExport(input: any, opts: ValidationOptions): Export | un
           );
         } else {
           validationError(
-            "multiple articles are only supported for 'tex', 'typst', and 'pdf' exports",
+            "multiple articles are only supported for 'tex', 'typst', 'pdf', and 'epub' exports",
             opts,
           );
         }
