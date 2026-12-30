@@ -11,7 +11,7 @@ import {
 } from './enumerate';
 import { headingLabelTransform } from './targets';
 import { buildTocTransform } from './toc';
-import { normalizeLabel } from 'myst-common';
+import { normalizeLabel, toText } from 'myst-common';
 import { u } from 'unist-builder';
 import { selectAll } from 'unist-util-select';
 import { VFile } from 'vfile';
@@ -167,6 +167,16 @@ describe('reference resolution', () => {
       expect(xref.identifier).toBe('setup');
       expect(xref.remote).toBe(true);
       expect(xref.url).toBe('/page-one');
+    });
+
+    test('a link that names another page uses the target on that page', () => {
+      const xref = { identifier: 'setup', url: '/page-one', remote: true };
+      const [resolved] = resolvePageTwo(
+        [heading('Setup on page one', 'setup')],
+        [heading('Setup on page two', 'setup'), u('crossReference', xref, [])],
+      );
+      expect(resolved.url).toBe('/page-one');
+      expect(toText(resolved)).toBe('Setup on page one');
     });
   });
 });

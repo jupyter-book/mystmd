@@ -667,7 +667,11 @@ export class MultiPageReferenceResolver implements IReferenceStateResolver {
   }
 
   resolveReferenceContent(node: ResolvableCrossReference) {
-    const state = this.resolveStateProvider(node.identifier);
+    // A link that names a page, e.g. `[](page.md#target)`, already has the url of that page
+    const page = node.url && this.states.find(({ url }) => url === node.url)?.filePath;
+    const state =
+      (page && this.resolveStateProvider(node.identifier, page)) ||
+      this.resolveStateProvider(node.identifier);
     if (!state) {
       warnNodeTargetNotFound(node, this.vfile);
       return;
