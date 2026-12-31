@@ -1,5 +1,25 @@
 # myst-cli-utils
 
+## 2.0.17
+
+### Patch Changes
+
+- 5a2b22e: Update eslint package metadata
+
+## 2.0.16
+
+### Patch Changes
+
+- 5c0347d: Use vitest for the test runner
+- 138805c: Fix test invocation
+
+## 2.0.15
+
+### Patch Changes
+
+- 6bc2b49: Handle multi-extensions like .tar.gz when generating hashed filenames
+- 95aa76d: Update package metadata
+
 ## 2.0.14
 
 ### Patch Changes

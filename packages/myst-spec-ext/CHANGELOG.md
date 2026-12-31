@@ -1,5 +1,31 @@
 # myst-spec-ext
 
+## 1.13.0
+
+No changes in this release.
+
+## 1.12.0
+
+### Patch Changes
+
+- 5a2b22e: Update eslint package metadata
+- Updated dependencies [5a2b22e]
+  - myst-spec@0.0.7
+
+## 1.11.0
+
+## 1.10.2
+
+## 1.10.1
+
+### Patch Changes
+
+- Updated dependencies [7fda16f]
+- Updated dependencies [029025f]
+- Updated dependencies [a540867]
+- Updated dependencies [95aa76d]
+  - myst-spec@0.0.6
+
 ## 1.10.0
 
 ## 1.9.5

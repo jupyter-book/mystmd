@@ -14,6 +14,7 @@ import { VFile } from 'vfile';
 import type { ISession } from './session/types.js';
 import { selectors, watch } from './store/index.js';
 import { logMessagesFromVFile } from './utils/logging.js';
+import { mutableCopy } from './utils/mutableCopy.js';
 import { castSession } from './session/cache.js';
 import type { FileOptions } from 'myst-templates';
 
@@ -21,15 +22,20 @@ export function frontmatterValidationOpts(
   vfile: VFile,
   opts?: { property?: string; ruleId?: RuleId },
 ): ValidationOptions {
+  const property = opts?.property ?? 'frontmatter';
   return {
-    property: opts?.property ?? 'frontmatter',
+    property,
     file: vfile.path,
     messages: {},
     errorLogFn: (message: string) => {
       fileError(vfile, message, { ruleId: opts?.ruleId ?? RuleId.validPageFrontmatter });
     },
-    warningLogFn: (message: string) => {
-      fileWarn(vfile, message, { ruleId: opts?.ruleId ?? RuleId.validPageFrontmatter });
+    warningLogFn: (message: string, fullKey?: string) => {
+      // The key is a dotted path from the root property, e.g. `jupytext.encoding`
+      const key = fullKey?.startsWith(`${property}.`)
+        ? fullKey.slice(property.length + 1)
+        : fullKey;
+      fileWarn(vfile, message, { ruleId: opts?.ruleId ?? RuleId.validPageFrontmatter, key });
     },
   };
 }
@@ -76,7 +82,9 @@ export function processPageFrontmatter(
   const cache = castSession(session);
   const state = session.store.getState();
   const siteFrontmatter = selectors.selectCurrentSiteConfig(state) ?? {};
-  const projectFrontmatter = path ? (selectors.selectLocalProjectConfig(state, path) ?? {}) : {};
+  const projectConfig = path ? selectors.selectLocalProjectConfig(state, path) : undefined;
+  // Omit the toc: it grows with the project and is not page frontmatter
+  const projectFrontmatter = projectConfig ? mutableCopy(projectConfig, ['toc']) : {};
 
   const frontmatter = fillPageFrontmatter(pageFrontmatter, projectFrontmatter, validationOpts);
   const siteTemplate = cache.$siteTemplate;

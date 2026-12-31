@@ -126,3 +126,14 @@ cases:
     after:
       type: root
       children: []
+  - title: comment
+    before:
+      type: root
+      children:
+        - type: html
+          value: <!-- I'm a comment -->
+    after:
+      type: root
+      children:
+        - type: comment
+          value: ' I''m a comment '

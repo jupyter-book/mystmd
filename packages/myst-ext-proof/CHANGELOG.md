@@ -1,5 +1,41 @@
 # myst-ext-proof
 
+## 1.0.15
+
+### Patch Changes
+
+- 5a2b22e: Update eslint package metadata
+- Updated dependencies [5a2b22e]
+- Updated dependencies [fe3a7d4]
+  - myst-common@1.12.0
+  - myst-directives@1.8.0
+  - myst-spec@0.0.7
+
+## 1.0.14
+
+### Patch Changes
+
+- 5c0347d: Use vitest for the test runner
+- 138805c: Fix test invocation
+- Updated dependencies [5c0347d]
+- Updated dependencies [138805c]
+  - myst-directives@1.7.5
+  - myst-common@1.10.2
+
+## 1.0.13
+
+### Patch Changes
+
+- 95aa76d: Update package metadata
+- 403caed: Add proof:_ as alias for prf:_
+- Updated dependencies [7fda16f]
+- Updated dependencies [029025f]
+- Updated dependencies [a540867]
+- Updated dependencies [95aa76d]
+  - myst-common@1.10.1
+  - myst-spec@0.0.6
+  - myst-directives@1.7.4
+
 ## 1.0.12
 
 ### Patch Changes
