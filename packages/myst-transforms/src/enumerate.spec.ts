@@ -6,9 +6,14 @@ import {
   formatHeadingEnumerator,
   incrementHeadingCounts,
   initializeTargetCounts,
+  resolveCrossReferencesTransform,
   resolveReferenceLinksTransform,
 } from './enumerate';
+import { headingLabelTransform } from './targets';
+import { buildTocTransform } from './toc';
+import { normalizeLabel, toText } from 'myst-common';
 import { u } from 'unist-builder';
+import { selectAll } from 'unist-util-select';
 import { VFile } from 'vfile';
 
 describe('Heading counts and formatting', () => {
@@ -103,6 +108,76 @@ describe('reference resolution', () => {
     const resolver = new MultiPageReferenceResolver([stateOne, stateTwo], 'page-one.md');
     expect(resolver.getTarget('sample.Match')?.node.identifier).toBe('sample.Match');
     expect(resolver.getTarget('sample.match')?.node.identifier).toBe('sample.match');
+  });
+
+  describe('cross-page: headings repeated on several pages', () => {
+    const heading = (title: string, label?: string) =>
+      u('heading', { depth: 2, ...normalizeLabel(label) }, [u('text', title)]);
+
+    /** Resolve all links on `page-two.md`, which comes after `page-one.md` in the project */
+    function resolvePageTwo(pageOne: any[], pageTwo: any[]) {
+      const trees = [u('root', pageOne), u('root', pageTwo)];
+      const states = trees.map((tree, index) => {
+        const name = ['page-one', 'page-two'][index];
+        const state = new ReferenceState(`${name}.md`, { url: `/${name}`, vfile: new VFile() });
+        headingLabelTransform(tree);
+        enumerateTargetsTransform(tree, { state });
+        return state;
+      });
+      const [, tree] = trees;
+      const vfile = new VFile();
+      const state = new MultiPageReferenceResolver(states, 'page-two.md', vfile);
+      buildTocTransform(tree, vfile);
+      resolveReferenceLinksTransform(tree, { state });
+      resolveCrossReferencesTransform(tree, { state });
+      return selectAll('crossReference', tree) as any[];
+    }
+
+    test.each([
+      ['#introduction', undefined],
+      ['#Introduction', undefined],
+      ['#introduction', 'introduction'],
+    ])('%s prefers the current page, other page label: %s', (url, label) => {
+      const [xref] = resolvePageTwo(
+        [heading('Introduction', label)],
+        [heading('Introduction'), u('link', { url }, [])],
+      );
+      expect(xref.identifier).toBe('introduction');
+      expect(xref.remote).toBeUndefined();
+      expect(xref.url).toBeUndefined();
+    });
+
+    test('page toc links to the headings on the current page', () => {
+      const xrefs = resolvePageTwo(
+        [heading('Introduction')],
+        [u('toc', { kind: 'page', children: [] }), heading('Introduction'), heading('Methods')],
+      );
+      expect(xrefs.map(({ identifier }) => identifier)).toEqual(['introduction', 'methods']);
+      expect(xrefs.map(({ url }) => url)).toEqual([undefined, undefined]);
+    });
+
+    test.each([
+      ['explicit', 'setup'],
+      ['implicit', undefined],
+    ])('an %s target only on another page still resolves', (_, label) => {
+      const [xref] = resolvePageTwo(
+        [heading('Setup', label)],
+        [heading('Introduction'), u('link', { url: '#setup' }, [])],
+      );
+      expect(xref.identifier).toBe('setup');
+      expect(xref.remote).toBe(true);
+      expect(xref.url).toBe('/page-one');
+    });
+
+    test('a link that names another page uses the target on that page', () => {
+      const xref = { identifier: 'setup', url: '/page-one', remote: true };
+      const [resolved] = resolvePageTwo(
+        [heading('Setup on page one', 'setup')],
+        [heading('Setup on page two', 'setup'), u('crossReference', xref, [])],
+      );
+      expect(resolved.url).toBe('/page-one');
+      expect(toText(resolved)).toBe('Setup on page one');
+    });
   });
 });
 

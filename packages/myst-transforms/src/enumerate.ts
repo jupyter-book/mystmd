@@ -634,14 +634,18 @@ export class MultiPageReferenceResolver implements IReferenceStateResolver {
     if (!identifier) return undefined;
     // Search only the requested page, or all pages if none was given
     const pages = page ? this.states.filter((state) => state.filePath === page) : this.states;
+    // Prefer the current page, as implicit heading identifiers are often repeated across pages
+    const findPage = (matches: (state: ReferenceState) => boolean) =>
+      pages.find((state) => state.filePath === this.filePath && matches(state)) ??
+      pages.find(matches);
     // First search for an *exact* match. If none is found, try a normalized match search.
-    const exact = pages.find(
+    const exact = findPage(
       (state) => !!state.getExactTarget(identifier) || !!state.getFileTarget(identifier),
     );
     if (exact) return exact;
     // No exact match on any page; try the normalized identifier, which is the same for all pages
     const normalized = normalizeIdentifier(identifier);
-    return pages.find((state) => !!state.getExactTarget(normalized));
+    return findPage((state) => !!state.getExactTarget(normalized));
   }
 
   getIdentifiers() {
@@ -663,7 +667,11 @@ export class MultiPageReferenceResolver implements IReferenceStateResolver {
   }
 
   resolveReferenceContent(node: ResolvableCrossReference) {
-    const state = this.resolveStateProvider(node.identifier);
+    // A link that names a page, e.g. `[](page.md#target)`, already has the url of that page
+    const page = node.url && this.states.find(({ url }) => url === node.url)?.filePath;
+    const state =
+      (page && this.resolveStateProvider(node.identifier, page)) ||
+      this.resolveStateProvider(node.identifier);
     if (!state) {
       warnNodeTargetNotFound(node, this.vfile);
       return;
